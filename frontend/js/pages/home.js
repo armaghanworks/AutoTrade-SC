@@ -3,8 +3,8 @@ import { esc, icon, money, vehicleCard, artSvg, heroArt, bindRange, toast, $ } f
 import { state, catId } from '../store.js';
 
 const CFG = {
-  Car: { min: 500000, max: 12000000, step: 250000, budget: 5000000, fmin: 8, fmax: 25, fuel: 14 },
-  Bike: { min: 50000, max: 600000, step: 10000, budget: 300000, fmin: 30, fmax: 70, fuel: 45 },
+  Car: { min: 0, max: 100000000, step: 250000, budget: 5000000, fmin: 0, fmax: 50, fuel: 14 },
+  Bike: { min: 0, max: 50000000, step: 50000, budget: 300000, fmin: 0, fmax: 80, fuel: 45 },
 };
 
 export default async function home({ root, go, isCurrent }) {
@@ -35,7 +35,11 @@ export default async function home({ root, go, isCurrent }) {
         <h2>What are you looking for?</h2>
         <p class="sub">Move the sliders and watch the live ads that fit.</p>
         <div class="segmented" role="group" aria-label="Vehicle type"><button type="button" data-type="Car" aria-pressed="true">Car</button><button type="button" data-type="Bike" aria-pressed="false">Bike</button></div>
-        <div class="ctl"><div class="ctl-head"><label for="c-budget">Budget</label><output id="o-budget"></output></div><input type="range" id="c-budget"></div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="c-budget">Budget</label><output id="o-budget"></output></div>
+          <input type="range" id="c-budget">
+          <input class="input" id="t-budget" inputmode="numeric" placeholder="Or enter exact price in Rs" aria-label="Exact budget in Rupees" style="margin-top:8px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.22)">
+        </div>
         <div class="ctl"><div class="ctl-head"><label for="c-fuel">At least</label><output id="o-fuel"></output></div><input type="range" id="c-fuel"></div>
         <div class="console-result">
           <div class="count" id="r-count" aria-live="polite"></div>
@@ -87,22 +91,51 @@ export default async function home({ root, go, isCurrent }) {
 
   // ---- match console (works on the ads already loaded in the page) ----
   let type = 'Car';
-  const budget = $('#c-budget', root); const fuel = $('#c-fuel', root);
-  const apply = (resetValues) => {
-    const c = CFG[type];
-    Object.assign(budget, { min: c.min, max: c.max, step: c.step }); Object.assign(fuel, { min: c.fmin, max: c.fmax, step: 1 });
-    if (resetValues) { budget.value = c.budget; fuel.value = c.fuel; }
-    budget.dispatchEvent(new Event('input')); fuel.dispatchEvent(new Event('input'));
-  };
+  const budget = $('#c-budget', root);
+  const budgetText = $('#t-budget', root);
+  const fuel = $('#c-fuel', root);
+  let currentBudget = CFG[type].budget;
+
   const update = () => {
-    const b = Number(budget.value); const f = Number(fuel.value);
-    $('#o-budget', root).textContent = money(b); $('#o-fuel', root).textContent = `${f} km/l`;
+    const b = currentBudget;
+    const f = Number(fuel.value);
+    $('#o-budget', root).textContent = money(b);
+    $('#o-fuel', root).textContent = `${f} km/l`;
     const hits = vehicles.filter((v) => v.category === type && v.price <= b && v.fuelAverage >= f).sort((x, y) => x.price - y.price);
     $('#r-count', root).innerHTML = `${hits.length} <small>${type.toLowerCase()}${hits.length === 1 ? '' : 's'} fit</small>`;
     $('#r-note', root).textContent = hits.length ? `Cheapest is ${money(hits[0].price)} in ${hits[0].city}.` : 'Try a bigger budget or a lower fuel average.';
     const link = $('#r-browse', root); link.href = `#/browse?cat=${type}&max=${b}`; link.textContent = hits.length ? `See these ${hits.length} vehicles` : 'Browse all instead';
   };
-  bindRange(budget, update); bindRange(fuel, update);
+
+  const setBudget = (val, { updateText = true } = {}) => {
+    currentBudget = Math.max(0, Math.min(1e10, Math.round(Number(val) || 0)));
+    budget.value = Math.min(currentBudget, Number(budget.max));
+    const pct = ((Number(budget.value) - Number(budget.min)) / (Number(budget.max) - Number(budget.min))) * 100;
+    budget.style.setProperty('--pct', `${pct}%`);
+    if (updateText) budgetText.value = String(currentBudget);
+    update();
+  };
+
+  const apply = (resetValues) => {
+    const c = CFG[type];
+    Object.assign(budget, { min: c.min, max: c.max, step: c.step });
+    Object.assign(fuel, { min: c.fmin, max: c.fmax, step: 1 });
+    if (resetValues) {
+      setBudget(c.budget);
+      fuel.value = c.fuel;
+    } else {
+      setBudget(currentBudget);
+    }
+    fuel.dispatchEvent(new Event('input'));
+  };
+
+  bindRange(budget, (val) => setBudget(val));
+  bindRange(fuel, update);
+  budgetText.addEventListener('input', () => {
+    const digits = budgetText.value.replace(/\D/g, '');
+    setBudget(digits === '' ? 0 : Number(digits), { updateText: false });
+  });
+
   root.querySelectorAll('[data-type]').forEach((btn) => btn.addEventListener('click', () => {
     type = btn.dataset.type;
     root.querySelectorAll('[data-type]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
@@ -113,7 +146,7 @@ export default async function home({ root, go, isCurrent }) {
   $('#r-ai', root).addEventListener('click', async () => {
     if (!state.user) { toast('Log in and the assistant will use these numbers.', 'info'); return go('/login?next=/for-you'); }
     try {
-      await api.put('/preferences', { maxBudget: Number(budget.value), minFuelAvg: Number(fuel.value), categoryId: catId(type), locationId: '' });
+      await api.put('/preferences', { maxBudget: currentBudget, minFuelAvg: Number(fuel.value), categoryId: catId(type), locationId: '' });
       go('/for-you');
     } catch (err) { toast(err.message, 'bad'); }
   });

@@ -1,11 +1,12 @@
 import { api } from '../api.js';
-import { esc, icon, money, km, vehicleArt, verifiedBadge, bindRange, toast, $, $$ } from '../ui.js';
-import { state, cityOptions, catId } from '../store.js';
+import { esc, icon, money, km, vehicleArt, bindRange, toast, $, $$ } from '../ui.js';
+import { state, catId } from '../store.js';
+import { placePicker } from '../places.js';
 
 const RANGES = {
-  Any: { min: 100000, max: 12000000, step: 50000, budget: 4000000, fmin: 8, fmax: 70, fuel: 14 },
-  Car: { min: 500000, max: 12000000, step: 250000, budget: 5000000, fmin: 8, fmax: 25, fuel: 14 },
-  Bike: { min: 50000, max: 600000, step: 10000, budget: 300000, fmin: 30, fmax: 70, fuel: 45 },
+  Any: { min: 0, max: 100000000, step: 250000, budget: 5000000, fmin: 0, fmax: 80, fuel: 14 },
+  Car: { min: 0, max: 100000000, step: 250000, budget: 5000000, fmin: 0, fmax: 50, fuel: 14 },
+  Bike: { min: 0, max: 50000000, step: 50000, budget: 300000, fmin: 0, fmax: 80, fuel: 45 },
 };
 
 export default async function forYou({ root, go, state: st, isCurrent }) {
@@ -15,30 +16,98 @@ export default async function forYou({ root, go, state: st, isCurrent }) {
   if (!isCurrent()) return;
 
   let type = prefs && prefs.categoryId ? (state.categories.find((c) => c.id === prefs.categoryId) || {}).name || 'Any' : 'Any';
+  const savedLocName = prefs && prefs.locationName
+    ? prefs.locationName
+    : (prefs && prefs.locationId ? ((state.cities.find((c) => c.id === prefs.locationId) || {}).city || '') : '');
+
   root.innerHTML = `<div class="wrap page">
     <div class="page-head"><h1>Recommended for you</h1><p>Tell us what matters. The assistant reads the ads that are live right now and picks the best fits.</p></div>
     <div class="layout-side"><aside class="panel sticky"><h2>Your preferences</h2>
       <form id="pf" novalidate>
         <div class="field"><span class="label">Vehicle type</span><div class="segmented" role="group" aria-label="Vehicle type">${['Any', 'Car', 'Bike'].map((t) => `<button type="button" data-type="${t}" aria-pressed="${t === type}">${t}</button>`).join('')}</div></div>
-        <div class="field"><div class="range-line"><label for="p-budget">Budget up to</label><output id="o-budget"></output></div><input type="range" id="p-budget"></div>
+        <div class="field">
+          <div class="range-line"><label for="p-budget">Budget up to</label><output id="o-budget"></output></div>
+          <input type="range" id="p-budget">
+          <input class="input" id="t-budget" inputmode="numeric" placeholder="Or enter exact price in Rs (e.g. 4500000)" aria-label="Exact budget in Rupees" style="margin-top:8px">
+        </div>
         <div class="field"><div class="range-line"><label for="p-fuel">Fuel average at least</label><output id="o-fuel"></output></div><input type="range" id="p-fuel"></div>
-        <div class="field"><label for="p-city">Your city</label><select class="select" id="p-city">${cityOptions(prefs && prefs.locationId, 'Anywhere')}</select><span class="hint">Ads in your city score higher.</span></div>
+        <div class="field" id="loc-field">
+          <label for="loc-host">Your location</label>
+          <div id="loc-host"></div>
+          <input type="hidden" id="p-city" value="${prefs && prefs.locationId ? esc(prefs.locationId) : ''}">
+          <span class="hint">Type an area, city or landmark, pick a suggestion, or use current location. Leave empty for anywhere.</span>
+        </div>
         <button class="btn btn-primary btn-block" type="submit">${icon('spark', 18)} Find my vehicles</button>
       </form></aside>
       <section aria-live="polite" id="out"></section></div></div>`;
 
-  const budget = $('#p-budget', root); const fuel = $('#p-fuel', root);
+  const budget = $('#p-budget', root);
+  const budgetText = $('#t-budget', root);
+  const fuel = $('#p-fuel', root);
+  let currentBudget = RANGES[type].budget;
+
+  const syncSliderVisual = (el) => {
+    const pct = ((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100;
+    el.style.setProperty('--pct', `${pct}%`);
+  };
+
+  const setBudget = (val, { updateText = true } = {}) => {
+    currentBudget = Math.max(0, Math.min(1e10, Math.round(Number(val) || 0)));
+    budget.value = Math.min(currentBudget, Number(budget.max));
+    syncSliderVisual(budget);
+    $('#o-budget', root).textContent = money(currentBudget);
+    if (updateText) budgetText.value = String(currentBudget);
+  };
+
   const paint = (reset) => {
     const c = RANGES[type];
-    Object.assign(budget, { min: c.min, max: c.max, step: c.step }); Object.assign(fuel, { min: c.fmin, max: c.fmax, step: 1 });
-    if (reset) { budget.value = c.budget; fuel.value = c.fuel; }
-    budget.dispatchEvent(new Event('input')); fuel.dispatchEvent(new Event('input'));
+    Object.assign(budget, { min: c.min, max: c.max, step: c.step });
+    Object.assign(fuel, { min: c.fmin, max: c.fmax, step: 1 });
+    if (reset) {
+      setBudget(c.budget);
+      fuel.value = c.fuel;
+    } else {
+      setBudget(currentBudget);
+    }
+    fuel.dispatchEvent(new Event('input'));
   };
-  const labels = () => { $('#o-budget', root).textContent = money(budget.value); $('#o-fuel', root).textContent = `${fuel.value} km/l`; };
-  bindRange(budget, labels); bindRange(fuel, labels);
+
+  bindRange(budget, (val) => setBudget(val));
+  bindRange(fuel, () => { $('#o-fuel', root).textContent = `${fuel.value} km/l`; });
+  budgetText.addEventListener('input', () => {
+    const digits = budgetText.value.replace(/\D/g, '');
+    setBudget(digits === '' ? 0 : Number(digits), { updateText: false });
+  });
+
   paint(true);
-  if (prefs) { budget.value = Math.min(Math.max(prefs.maxBudget, budget.min), budget.max); fuel.value = Math.min(Math.max(prefs.minFuelAvg, fuel.min), fuel.max); budget.dispatchEvent(new Event('input')); fuel.dispatchEvent(new Event('input')); }
-  $$('[data-type]', root).forEach((b) => b.addEventListener('click', () => { type = b.dataset.type; $$('[data-type]', root).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); paint(true); }));
+  if (prefs) {
+    setBudget(prefs.maxBudget);
+    fuel.value = Math.min(Math.max(prefs.minFuelAvg, Number(fuel.min)), Number(fuel.max));
+    fuel.dispatchEvent(new Event('input'));
+  }
+
+  $$('[data-type]', root).forEach((b) => b.addEventListener('click', () => {
+    type = b.dataset.type;
+    $$('[data-type]', root).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    paint(true);
+  }));
+
+  const locInput = $('#p-city', root);
+  placePicker($('#loc-host', root), {
+    value: savedLocName,
+    onPick: async (item) => {
+      try {
+        const loc = item.id
+          ? { id: item.id, city: item.name }
+          : await api.post('/locations', { name: item.name, latitude: item.latitude, longitude: item.longitude });
+        locInput.value = loc.id;
+      } catch (err) {
+        locInput.value = '';
+        toast(err.message, 'bad');
+      }
+    },
+    onClear: () => { locInput.value = ''; },
+  });
 
   const card = (r) => `<a class="rec" href="#/vehicle/${r.id}">
     <div class="thumb">${vehicleArt(r)}</div>
@@ -52,7 +121,7 @@ export default async function forYou({ root, go, state: st, isCurrent }) {
     const out = $('#out', root);
     out.innerHTML = `<div class="notice-box info">${icon('spark', 16)} Reading the live listings and picking your best matches...</div><div class="stack">${'<div class="skeleton" style="min-height:130px"></div>'.repeat(3)}</div>`;
     try {
-      const body = { maxBudget: Number(budget.value), minFuelAvg: Number(fuel.value), categoryId: type === 'Any' ? '' : catId(type), locationId: $('#p-city', root).value };
+      const body = { maxBudget: currentBudget, minFuelAvg: Number(fuel.value), categoryId: type === 'Any' ? '' : catId(type), locationId: locInput.value };
       await api.put('/preferences', body);
       const res = await api.get('/recommendations');
       if (!isCurrent()) return;

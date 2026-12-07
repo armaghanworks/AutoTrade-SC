@@ -2,9 +2,24 @@
 const TOKEN_KEY = 'autotrade_token';
 
 export const session = {
-  get token() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } },
-  set(token) { try { localStorage.setItem(TOKEN_KEY, token); } catch { /* storage can be blocked */ } },
-  clear() { try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ } },
+  get token() {
+    try {
+      localStorage.removeItem(TOKEN_KEY); // clear any legacy persistent token
+      return sessionStorage.getItem(TOKEN_KEY);
+    } catch { return null; }
+  },
+  set(token) {
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.setItem(TOKEN_KEY, token);
+    } catch { /* storage can be blocked */ }
+  },
+  clear() {
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
+    } catch { /* ignore */ }
+  },
 };
 
 export class ApiError extends Error {
