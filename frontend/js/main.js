@@ -1,0 +1,38 @@
+import { state, loadLookups, loadUser, emit } from './store.js';
+import { route, render } from './router.js';
+import { renderHeader, renderFooter, startPolling } from './chrome.js';
+import { toast } from './ui.js';
+import home from './pages/home.js';
+import browse from './pages/browse.js';
+import details from './pages/details.js';
+import { login, register } from './pages/auth.js';
+import verify from './pages/verify.js';
+import sell from './pages/sell.js';
+import { myAds, myOffers } from './pages/mine.js';
+import forYou from './pages/foryou.js';
+import admin from './pages/admin.js';
+
+route(/^\/$/, home, 'Verified cars and bikes');
+route(/^\/browse$/, browse, 'Browse vehicles');
+route(/^\/vehicle\/(\d+)$/, details, 'Vehicle details');
+route(/^\/login$/, login, 'Log in');
+route(/^\/register$/, register, 'Create account');
+route(/^\/verify$/, verify, 'Verify your CNIC');
+route(/^\/sell$/, sell, 'Sell a vehicle');
+route(/^\/sell\/edit\/(\d+)$/, sell, 'Edit ad');
+route(/^\/my-ads$/, myAds, 'My ads');
+route(/^\/my-offers$/, myOffers, 'My offers');
+route(/^\/for-you$/, forYou, 'Recommended for you');
+route(/^\/admin$/, admin, 'Admin dashboard');
+
+async function start() {
+  renderFooter();
+  try { await Promise.all([loadLookups(), loadUser()]); }
+  catch { toast('The server is not reachable. Start the backend and refresh.', 'bad'); }
+  renderHeader();
+  startPolling();
+  window.addEventListener('hashchange', () => { renderHeader(); render(); const v = document.getElementById('view'); v.focus({ preventScroll: true }); });
+  window.addEventListener('auth:expired', () => { toast('Your session expired. Please log in again.', 'info'); emit(); location.hash = '#/login'; });
+  await render();
+}
+start();

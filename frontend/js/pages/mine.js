@@ -1,0 +1,114 @@
+import { api } from '../api.js';
+import { esc, icon, money, moneyFull, ago, vehicleArt, statusBadge, verifiedBadge, confirmDialog, toast, $, $$ } from '../ui.js';
+import { mountThread } from '../negotiation.js';
+
+const needLogin = (go, path) => go(`/login?next=${encodeURIComponent(path)}`, { replace: true });
+
+export async function myAds({ root, go, state, isCurrent }) {
+  if (!state.user) return needLogin(go, '/my-ads');
+  if (state.user.role === 'admin') return go('/admin', { replace: true });
+  let ads = await api.get('/vehicles/mine');
+  if (!isCurrent()) return;
+  let offers = {};
+  let tab = 'ACTIVE';
+  const openExtras = new Set(); const openThreads = new Set(); // keep panels open when the page redraws
+  const loadOffers = async () => {
+    const live = ads.filter((a) => a.status === 'ACTIVE');
+    const res = await Promise.all(live.map((a) => api.get(`/vehicles/${a.id}/offers`).catch(() => [])));
+    offers = Object.fromEntries(live.map((a, i) => [a.id, res[i]]));
+  };
+  await loadOffers();
+
+  const TABS = [['ACTIVE', 'Live'], ['INACTIVE', 'Inactive'], ['PENDING', 'Waiting for approval'], ['SOLD', 'Sold'], ['REJECTED', 'Not approved']];
+  const draw = () => {
+    const open = Object.values(offers).flat().filter((o) => o.status === 'OPEN').length;
+    const list = ads.filter((a) => a.status === tab);
+    root.innerHTML = `<div class="wrap page">
+      <div class="page-head" style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap"><div><h1>My ads</h1><p>${open ? `<b>${open} open offer${open === 1 ? '' : 's'}</b> waiting for your answer.` : 'Manage your listings and answer offers.'}</p></div><a class="btn btn-primary" href="#/sell">${icon('plus', 18)} Post a vehicle</a></div>
+      <div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}<span class="n">${ads.filter((a) => a.status === k).length}</span></button>`).join('')}</div>
+      <div class="stack">${list.length ? list.map(adRow).join('') : `<div class="empty"><h3>Nothing here yet</h3><p>${tab === 'ACTIVE' ? 'Approved ads appear here.' : 'Ads with this status appear here.'}</p>${tab === 'ACTIVE' ? '<a class="btn btn-primary" href="#/sell">Post a vehicle</a>' : ''}</div>`}</div></div>`;
+    bind();
+  };
+
+  const adRow = (a) => {
+    const os = (offers[a.id] || []);
+    const openOffers = os.filter((o) => o.status === 'OPEN');
+    return `<article class="item" data-ad="${a.id}">
+      <div class="item-main">
+        <a class="thumb" href="#/vehicle/${a.id}" aria-label="Open ${esc(a.title)}">${vehicleArt(a)}</a>
+        <div><h3>${esc(a.title)}</h3><div style="font-family:var(--font-display);font-weight:600;margin-top:4px">${money(a.price)}</div>
+          <div class="sub">${statusBadge(a.status)} <span style="margin-left:6px">${esc(a.city)}, posted ${ago(a.postedAt)}</span></div>
+          ${a.lowestPrice ? `<div class="sub" style="margin-top:4px">Lowest price you accept: <b>${moneyFull(a.lowestPrice)}</b> <span class="muted">(hidden from buyers)</span></div>` : ''}
+          ${a.status === 'INACTIVE' ? `<div class="notice-box info" style="margin:10px 0 0">Hidden from buyers. Nobody can send offers until you activate it.</div>` : ''}
+          ${a.status === 'REJECTED' ? `<div class="notice-box bad" style="margin:10px 0 0">Reason: ${esc(a.rejectionReason || 'none given')}</div>` : ''}</div>
+        <div class="actions">
+          ${a.status === 'ACTIVE' ? `<button class="btn btn-ghost btn-sm" data-offers="${a.id}" aria-expanded="${openExtras.has(a.id)}">Offers (${openOffers.length})</button><button class="btn btn-ghost btn-sm" data-deactivate="${a.id}">Deactivate</button><button class="btn btn-ok btn-sm" data-sold="${a.id}">Mark as sold</button>` : ''}
+          ${a.status === 'INACTIVE' ? `<button class="btn btn-primary btn-sm" data-activate="${a.id}">Activate</button><button class="btn btn-ok btn-sm" data-sold="${a.id}">Mark as sold</button>` : ''}
+          ${['ACTIVE', 'INACTIVE', 'PENDING'].includes(a.status) ? `<a class="btn btn-ghost btn-sm" href="#/sell/edit/${a.id}">Edit</a>` : ''}
+          <button class="btn btn-danger btn-sm" data-del="${a.id}">Delete</button>
+        </div></div>
+      <div class="item-extra" id="extra-${a.id}" ${openExtras.has(a.id) ? '' : 'hidden'}>${offerList(a, os)}</div></article>`;
+  };
+  const offerList = (a, os) => os.length ? os.map((o) => `<div class="offer-block"><div class="offer-row"><div><b>${moneyFull(o.amount)}</b> from ${esc(o.buyerName)} ${o.buyerVerified ? verifiedBadge() : ''}<div class="muted" style="font-size:13px">${ago(o.createdAt)} (asking ${moneyFull(a.price)})</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${o.status === 'OPEN'
+        ? `${o.turn === 'SELLER' ? '<span class="badge badge-gold">Your turn</span>' : '<span class="badge badge-slate">Waiting for buyer</span>'}<button class="btn btn-primary btn-sm" data-negotiate="${o.id}" aria-expanded="${openThreads.has(o.id)}">Negotiate</button>`
+        : `${statusBadge(o.status, 'offer')}<button class="btn btn-ghost btn-sm" data-negotiate="${o.id}" aria-expanded="${openThreads.has(o.id)}">View chat</button>`}</div></div>
+      <div class="neg-host" id="neg-${o.id}" ${openThreads.has(o.id) ? '' : 'hidden'}></div></div>`).join('')
+    : '<p class="muted">No offers yet. Buyers will appear here as they send them.</p>';
+
+  const refresh = async () => { ads = await api.get('/vehicles/mine'); await loadOffers(); draw(); };
+  const act = async (fn, okMsg) => { try { await fn(); toast(okMsg, 'ok'); await refresh(); } catch (err) { toast(err.message, 'bad'); } };
+
+  function bind() {
+    $$('[data-tab]', root).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; draw(); }));
+    $$('[data-offers]', root).forEach((b) => b.addEventListener('click', () => {
+      const box = $(`#extra-${b.dataset.offers}`, root); box.hidden = !box.hidden; b.setAttribute('aria-expanded', String(!box.hidden));
+      if (box.hidden) openExtras.delete(Number(b.dataset.offers)); else openExtras.add(Number(b.dataset.offers));
+    }));
+    // Negotiate: open the conversation of one offer under its row (counter offers, chat, accept, reject).
+    const mount = (id) => mountThread($(`#neg-${id}`, root), id, { onChange: refresh });
+    $$('[data-negotiate]', root).forEach((b) => b.addEventListener('click', () => {
+      const id = Number(b.dataset.negotiate); const host = $(`#neg-${id}`, root);
+      host.hidden = !host.hidden; b.setAttribute('aria-expanded', String(!host.hidden));
+      if (host.hidden) openThreads.delete(id); else { openThreads.add(id); mount(id); }
+    }));
+    openThreads.forEach((id) => { if ($(`#neg-${id}`, root)) mount(id); });
+    $$('[data-deactivate]', root).forEach((b) => b.addEventListener('click', async () => {
+      if (await confirmDialog({ title: 'Deactivate this ad?', text: 'It is hidden from buyers and cannot get new offers. You can activate it again any time.', confirmLabel: 'Deactivate' })) act(() => api.patch(`/vehicles/${b.dataset.deactivate}/deactivate`), 'Ad deactivated. Only you can see it now.');
+    }));
+    $$('[data-activate]', root).forEach((b) => b.addEventListener('click', () => act(() => api.patch(`/vehicles/${b.dataset.activate}/activate`), 'Ad is live again.')));
+    $$('[data-sold]', root).forEach((b) => b.addEventListener('click', async () => {
+      if (await confirmDialog({ title: 'Mark as sold?', text: 'The ad leaves the listings and open offers are closed. This cannot be undone.', confirmLabel: 'Mark as sold' })) act(() => api.patch(`/vehicles/${b.dataset.sold}/sold`), 'Marked as sold.');
+    }));
+    $$('[data-del]', root).forEach((b) => b.addEventListener('click', async () => {
+      if (await confirmDialog({ title: 'Delete this ad?', text: 'The ad and its offers are removed for good.', confirmLabel: 'Delete', danger: true })) act(() => api.del(`/vehicles/${b.dataset.del}`), 'Ad deleted.');
+    }));
+    $$('[data-accept]', root).forEach((b) => b.addEventListener('click', async () => {
+      if (await confirmDialog({ title: 'Accept this offer?', text: 'The ad is marked as sold and every other open offer is closed.', confirmLabel: 'Accept offer' })) act(() => api.patch(`/offers/${b.dataset.accept}/accept`), 'Offer accepted. The ad is now sold.');
+    }));
+    $$('[data-reject]', root).forEach((b) => b.addEventListener('click', () => act(() => api.patch(`/offers/${b.dataset.reject}/reject`), 'Offer rejected.')));
+  }
+  draw();
+}
+
+export async function myOffers({ root, go, state, isCurrent }) {
+  if (!state.user) return needLogin(go, '/my-offers');
+  if (state.user.role === 'admin') return go('/admin', { replace: true });
+  const list = await api.get('/offers/mine');
+  if (!isCurrent()) return;
+  const open = new Set();
+  const turn = (o) => (o.status !== 'OPEN' ? statusBadge(o.status, 'offer') : o.turn === 'BUYER' ? '<span class="badge badge-gold">Your turn</span>' : '<span class="badge badge-slate">Waiting for seller</span>');
+  root.innerHTML = `<div class="wrap page"><div class="page-head"><h1>My offers</h1><p>Every offer you have sent. Open one to chat with the seller and answer counter offers.</p></div>
+    <div class="stack">${list.length ? list.map((o) => `<article class="item"><div class="item-main" style="grid-template-columns:120px minmax(0,1fr) auto">
+      <a class="thumb" href="#/vehicle/${o.vehicleId}" aria-label="Open ${esc(o.title)}">${vehicleArt({ photoUrl: o.photoUrl, category: o.category, brand: o.title, model: '', title: o.title })}</a>
+      <div><h3><a href="#/vehicle/${o.vehicleId}" style="text-decoration:none;color:inherit">${esc(o.title)}</a></h3><div class="sub">Current price <b>${moneyFull(o.amount)}</b> against ${moneyFull(o.askingPrice)} asking, ${ago(o.createdAt)}</div></div>
+      <div class="actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${turn(o)}<button class="btn ${o.status === 'OPEN' ? 'btn-primary' : 'btn-ghost'} btn-sm" data-negotiate="${o.id}" aria-expanded="false">${o.status === 'OPEN' ? 'Negotiate' : 'View chat'}</button></div></div>
+      <div class="item-extra neg-host" id="neg-${o.id}" hidden></div></article>`).join('')
+      : '<div class="empty"><h3>No offers yet</h3><p>Found something you like? Open it and send the seller an offer.</p><a class="btn btn-primary" href="#/browse">Browse vehicles</a></div>'}</div></div>`;
+  const reload = async () => { if (!isCurrent()) return; const fresh = await api.get('/offers/mine'); list.splice(0, list.length, ...fresh); };
+  root.querySelectorAll('[data-negotiate]').forEach((b) => b.addEventListener('click', () => {
+    const id = Number(b.dataset.negotiate); const host = root.querySelector(`#neg-${id}`);
+    host.hidden = !host.hidden; b.setAttribute('aria-expanded', String(!host.hidden));
+    if (!host.hidden && !open.has(id)) { open.add(id); mountThread(host, id, { onChange: reload }); }
+  }));
+}
