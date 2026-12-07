@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { esc, icon, money, vehicleCard, debounce, toast, $, $$ } from '../ui.js';
+import { esc, icon, money, vehicleCard, confirmDialog, debounce, toast, $, $$ } from '../ui.js';
 import { state } from '../store.js';
 import { placePicker } from '../places.js';
 
@@ -89,11 +89,42 @@ export default async function browse({ root, query, isCurrent }) {
     try {
       const list = await api.get(`/vehicles?${params}`);
       if (mine !== seq || !isCurrent()) return;
+      const isAdmin = state.user && state.user.role === 'admin';
+      const renderCard = (v) => isAdmin
+        ? `<div style="display:flex;flex-direction:column;gap:8px">${vehicleCard(v)}<div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" style="flex:1" data-admin-deactivate="${v.id}" data-title="${esc(v.title)}">Deactivate</button><button class="btn btn-danger btn-sm" type="button" style="flex:1" data-admin-delete="${v.id}" data-title="${esc(v.title)}">Delete</button></div></div>`
+        : vehicleCard(v);
       $('#count', root).textContent = `${list.length} vehicle${list.length === 1 ? '' : 's'}`;
       $('#hint', root).textContent = f.lat ? `${f.sort === 'distance' ? 'nearest first' : 'distance shown'}, from ${f.place || 'your place'}${f.radius ? `, within ${f.radius} km` : ''}` : (f.max ? `up to ${money(f.max)}` : '');
-      box.innerHTML = list.length ? `<div class="grid-cards">${list.map((v) => vehicleCard(v)).join('')}</div>`
+      box.innerHTML = list.length ? `<div class="grid-cards">${list.map(renderCard).join('')}</div>`
         : `<div class="empty"><h3>No vehicles match these filters</h3><p>${f.lat ? 'Try a bigger distance, another place or a wider price range.' : 'Try a wider price range or another search.'}</p><button class="btn btn-primary" id="empty-clear">Clear filters</button></div>`;
       const ec = $('#empty-clear', root); if (ec) ec.addEventListener('click', clear);
+      if (isAdmin) {
+        $$('[data-admin-deactivate]', box).forEach((b) => b.addEventListener('click', async () => {
+          if (!await confirmDialog({
+            title: `Deactivate "${b.dataset.title}"?`,
+            text: 'It will be hidden from buyers and the owner will be notified.',
+            confirmLabel: 'Deactivate',
+          })) return;
+          try {
+            await api.patch(`/vehicles/${b.dataset.adminDeactivate}/deactivate`);
+            toast('Ad deactivated.', 'ok');
+            load();
+          } catch (err) { toast(err.message, 'bad'); }
+        }));
+        $$('[data-admin-delete]', box).forEach((b) => b.addEventListener('click', async () => {
+          if (!await confirmDialog({
+            title: `Delete "${b.dataset.title}"?`,
+            text: 'The ad and its offers will be permanently removed and the owner will be notified.',
+            confirmLabel: 'Delete',
+            danger: true,
+          })) return;
+          try {
+            await api.del(`/vehicles/${b.dataset.adminDelete}`);
+            toast('Ad deleted.', 'ok');
+            load();
+          } catch (err) { toast(err.message, 'bad'); }
+        }));
+      }
     } catch (err) { if (mine === seq) box.innerHTML = `<div class="empty"><h3>Could not load vehicles</h3><p>${esc(err.message)}</p></div>`; }
   }
   const clear = () => {

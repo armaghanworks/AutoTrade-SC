@@ -33,17 +33,22 @@ export async function myAds({ root, go, state, isCurrent }) {
   const adRow = (a) => {
     const os = (offers[a.id] || []);
     const openOffers = os.filter((o) => o.status === 'OPEN');
+    const adminLocked = a.status === 'INACTIVE' && a.deactivatedBy === 'ADMIN';
     return `<article class="item" data-ad="${a.id}">
       <div class="item-main">
         <a class="thumb" href="#/vehicle/${a.id}" aria-label="Open ${esc(a.title)}">${vehicleArt(a)}</a>
         <div><h3>${esc(a.title)}</h3><div style="font-family:var(--font-display);font-weight:600;margin-top:4px">${money(a.price)}</div>
           <div class="sub">${statusBadge(a.status)} <span style="margin-left:6px">${esc(a.city)}, posted ${ago(a.postedAt)}</span></div>
           ${a.lowestPrice ? `<div class="sub" style="margin-top:4px">Lowest price you accept: <b>${moneyFull(a.lowestPrice)}</b> <span class="muted">(hidden from buyers)</span></div>` : ''}
-          ${a.status === 'INACTIVE' ? `<div class="notice-box info" style="margin:10px 0 0">Hidden from buyers. Nobody can send offers until you activate it.</div>` : ''}
+          ${a.status === 'INACTIVE' && !adminLocked ? `<div class="notice-box info" style="margin:10px 0 0">Hidden from buyers. Nobody can send offers until you activate it.</div>` : ''}
+          ${adminLocked && !a.reactivationNote ? `<div class="notice-box bad" style="margin:10px 0 0">Deactivated by an admin${a.rejectionReason ? `: ${esc(a.rejectionReason)}` : '.'} You need admin approval before this ad can go live again.</div>` : ''}
+          ${adminLocked && a.reactivationNote ? `<div class="notice-box info" style="margin:10px 0 0"><b>Reactivation request sent to admin:</b> "${esc(a.reactivationNote)}"</div>` : ''}
+          ${adminLocked ? `<div class="reject-form" data-react-form hidden style="margin-top:10px"><input class="input" maxlength="500" value="${esc(a.reactivationNote || '')}" placeholder="Write a message to admin explaining why this ad should be reactivated" aria-label="Reactivation request message"><button class="btn btn-primary btn-sm" type="button" data-send-react="${a.id}">Send request</button></div>` : ''}
           ${a.status === 'REJECTED' ? `<div class="notice-box bad" style="margin:10px 0 0">Reason: ${esc(a.rejectionReason || 'none given')}</div>` : ''}</div>
         <div class="actions">
           ${a.status === 'ACTIVE' ? `<button class="btn btn-ghost btn-sm" data-offers="${a.id}" aria-expanded="${openExtras.has(a.id)}">Offers (${openOffers.length})</button><button class="btn btn-ghost btn-sm" data-deactivate="${a.id}">Deactivate</button><button class="btn btn-ok btn-sm" data-sold="${a.id}">Mark as sold</button>` : ''}
-          ${a.status === 'INACTIVE' ? `<button class="btn btn-primary btn-sm" data-activate="${a.id}">Activate</button><button class="btn btn-ok btn-sm" data-sold="${a.id}">Mark as sold</button>` : ''}
+          ${a.status === 'INACTIVE' && !adminLocked ? `<button class="btn btn-primary btn-sm" data-activate="${a.id}">Activate</button><button class="btn btn-ok btn-sm" data-sold="${a.id}">Mark as sold</button>` : ''}
+          ${adminLocked ? `<button class="btn btn-primary btn-sm" type="button" data-req-activate="${a.id}">${a.reactivationNote ? 'Update request' : 'Request activation'}</button><button class="btn btn-ok btn-sm" data-sold="${a.id}">Mark as sold</button>` : ''}
           ${['ACTIVE', 'INACTIVE', 'PENDING'].includes(a.status) ? `<a class="btn btn-ghost btn-sm" href="#/sell/edit/${a.id}">Edit</a>` : ''}
           <button class="btn btn-danger btn-sm" data-del="${a.id}">Delete</button>
         </div></div>
@@ -77,6 +82,17 @@ export async function myAds({ root, go, state, isCurrent }) {
       if (await confirmDialog({ title: 'Deactivate this ad?', text: 'It is hidden from buyers and cannot get new offers. You can activate it again any time.', confirmLabel: 'Deactivate' })) act(() => api.patch(`/vehicles/${b.dataset.deactivate}/deactivate`), 'Ad deactivated. Only you can see it now.');
     }));
     $$('[data-activate]', root).forEach((b) => b.addEventListener('click', () => act(() => api.patch(`/vehicles/${b.dataset.activate}/activate`), 'Ad is live again.')));
+    $$('[data-req-activate]', root).forEach((b) => b.addEventListener('click', () => {
+      const row = b.closest('.item');
+      const form = $('[data-react-form]', row);
+      form.hidden = !form.hidden;
+      if (!form.hidden) $('input', form).focus();
+    }));
+    $$('[data-send-react]', root).forEach((b) => b.addEventListener('click', () => {
+      const row = b.closest('.item');
+      const message = $('input', $('[data-react-form]', row)).value;
+      act(() => api.post(`/vehicles/${b.dataset.sendReact}/reactivation-request`, { message }), 'Reactivation request sent to admin.');
+    }));
     $$('[data-sold]', root).forEach((b) => b.addEventListener('click', async () => {
       if (await confirmDialog({ title: 'Mark as sold?', text: 'The ad leaves the listings and open offers are closed. This cannot be undone.', confirmLabel: 'Mark as sold' })) act(() => api.patch(`/vehicles/${b.dataset.sold}/sold`), 'Marked as sold.');
     }));

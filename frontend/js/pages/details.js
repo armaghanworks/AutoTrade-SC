@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { esc, icon, money, moneyFull, km, ago, vehicleArt, verifiedBadge, statusBadge, toast, $, $$, showFieldErrors } from '../ui.js';
+import { esc, icon, money, moneyFull, km, ago, vehicleArt, verifiedBadge, statusBadge, confirmDialog, toast, $, $$, showFieldErrors } from '../ui.js';
 import { mountThread } from '../negotiation.js';
 import { state } from '../store.js';
 
@@ -22,12 +22,44 @@ export default async function details({ root, params, go, isCurrent }) {
   ].filter(Boolean);
 
   function offerPanel() {
+    if (u && u.role === 'admin') {
+      const byAdmin = v.status === 'INACTIVE' && v.deactivatedBy === 'ADMIN';
+      const statusNote = {
+        ACTIVE: 'This ad is live. You can deactivate it or delete it permanently.',
+        INACTIVE: byAdmin
+          ? (v.reactivationNote ? `Seller requested reactivation: "${esc(v.reactivationNote)}"` : 'Deactivated by an admin. Waiting for the seller to submit a reactivation request.')
+          : 'Deactivated by the seller.',
+        PENDING: 'This ad is waiting for admin approval. Review it in the admin dashboard or delete it here.',
+        SOLD: 'This vehicle has been marked as sold.',
+        REJECTED: `Not approved: ${esc(v.rejectionReason || 'no reason given')}.`,
+      }[v.status] || 'Admin controls for this ad.';
+      return `<div class="notice-box info">${statusNote}</div>
+        <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
+          ${v.status === 'ACTIVE' ? '<button class="btn btn-ghost btn-sm" type="button" data-admin-deactivate>Deactivate ad</button>' : ''}
+          ${byAdmin ? '<button class="btn btn-ok btn-sm" type="button" data-admin-reactivate>Approve activation</button>' : ''}
+          <button class="btn btn-danger btn-sm" type="button" data-admin-delete>Delete ad</button>
+        </div>`;
+    }
     if (v.status === 'SOLD') return '<div class="notice-box bad">This vehicle has been sold.</div>';
-    if (v.status === 'INACTIVE') return `<div class="notice-box info">This ad is inactive: it is hidden from buyers and only you can see it.</div><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/my-ads">Activate in My ads</a><a class="btn btn-ghost btn-sm" href="#/sell/edit/${v.id}">Edit ad</a></div>`;
+    if (v.status === 'INACTIVE') {
+      if (v.deactivatedBy === 'ADMIN') {
+        return `${v.reactivationNote
+          ? `<div class="notice-box info"><b>Reactivation request sent to admin:</b> "${esc(v.reactivationNote)}"</div>`
+          : `<div class="notice-box bad">This ad was deactivated by an admin${v.rejectionReason ? `: ${esc(v.rejectionReason)}` : '.'} You need admin permission to make it live again.</div>`}
+          <form id="reactivate-form" style="margin-top:10px" novalidate>
+            <div class="field"><label for="react-msg">${v.reactivationNote ? 'Update message to admin' : 'Request reactivation from admin'}</label>
+              <input class="input" id="react-msg" name="message" maxlength="500" value="${esc(v.reactivationNote || '')}" placeholder="Explain why this ad should be activated again" autocomplete="off"></div>
+            <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" type="submit">${v.reactivationNote ? 'Update request' : 'Send request'}</button>
+              <a class="btn btn-ghost btn-sm" href="#/sell/edit/${v.id}">Edit ad</a>
+            </div>
+          </form>`;
+      }
+      return `<div class="notice-box info">This ad is inactive: it is hidden from buyers and only you can see it.</div><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/my-ads">Activate in My ads</a><a class="btn btn-ghost btn-sm" href="#/sell/edit/${v.id}">Edit ad</a></div>`;
+    }
     if (v.status === 'PENDING') return '<div class="notice-box info">This ad is waiting for admin approval, so it is only visible to you and admins.</div>';
     if (v.status === 'REJECTED') return `<div class="notice-box bad">Not approved: ${esc(v.rejectionReason || 'no reason given')}.</div>`;
     if (isOwner) return `<div class="notice-box info">This is your ad.</div><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/sell/edit/${v.id}">Edit ad</a><a class="btn btn-ghost btn-sm" href="#/my-ads">See offers</a></div>`;
-    if (u && u.role === 'admin') return '<div class="notice-box info">Admins review ads but do not make offers.</div>';
     if (!u) return `<p class="muted" style="margin-bottom:14px">Log in to send an offer.</p><a class="btn btn-primary btn-block" href="#/login?next=/vehicle/${v.id}">Log in to make an offer</a>`;
     if (!u.verified) return `<div class="notice-box info">${u.verificationStatus === 'PENDING' ? 'Your CNIC is waiting for review. You can send offers once it is approved.' : 'Offers are for verified buyers, so sellers know who they are dealing with.'}</div><a class="btn btn-primary btn-block" href="#/verify">${u.verificationStatus === 'PENDING' ? 'See verification status' : 'Verify my CNIC'}</a>`;
     const minAllowed = Math.ceil(v.price * 0.85);
@@ -61,9 +93,65 @@ export default async function details({ root, params, go, isCurrent }) {
         <div class="seller"><span class="avatar">${esc(v.seller.name[0].toUpperCase())}</span>
           <div><strong>${esc(v.seller.name)}</strong><div class="muted" style="font-size:14px">${v.seller.verified ? 'CNIC verified seller' : 'Seller not verified'}</div>
           ${v.sellerPhone ? `<div style="font-weight:700;margin-top:2px">${esc(v.sellerPhone)}</div>` : u ? '<div class="muted" style="font-size:13px">Verified users can see the phone number.</div>' : ''}</div></div>
-        <div class="offer-box" style="margin-top:22px"><h3>Make an offer</h3><div class="asking">Asking ${moneyFull(v.price)}</div>${offerPanel()}</div>
+        <div class="offer-box" style="margin-top:22px"><h3>${u && u.role === 'admin' ? 'Admin actions' : isOwner ? 'Manage your ad' : 'Make an offer'}</h3><div class="asking">Asking ${moneyFull(v.price)}</div>${offerPanel()}</div>
       </aside>
     </div></div>`;
+
+  const deactBtn = $('[data-admin-deactivate]', root);
+  if (deactBtn) {
+    deactBtn.addEventListener('click', async () => {
+      if (!await confirmDialog({
+        title: "Deactivate this user's ad?",
+        text: 'It will be hidden from buyers and the owner will need admin permission to reactivate it.',
+        confirmLabel: 'Deactivate',
+      })) return;
+      try {
+        await api.patch(`/vehicles/${v.id}/deactivate`);
+        toast('Ad deactivated.', 'ok');
+        go(`/vehicle/${v.id}`, { replace: true });
+      } catch (err) { toast(err.message, 'bad'); }
+    });
+  }
+
+  const reactAdminBtn = $('[data-admin-reactivate]', root);
+  if (reactAdminBtn) {
+    reactAdminBtn.addEventListener('click', async () => {
+      try {
+        await api.patch(`/admin/vehicles/${v.id}/reactivate`, { decision: 'approve' });
+        toast('Ad reactivated and live again.', 'ok');
+        go(`/vehicle/${v.id}`, { replace: true });
+      } catch (err) { toast(err.message, 'bad'); }
+    });
+  }
+
+  const delBtn = $('[data-admin-delete]', root);
+  if (delBtn) {
+    delBtn.addEventListener('click', async () => {
+      if (!await confirmDialog({
+        title: "Delete this user's ad?",
+        text: 'The ad and its offers will be permanently removed and the owner will be notified.',
+        confirmLabel: 'Delete',
+        danger: true,
+      })) return;
+      try {
+        await api.del(`/vehicles/${v.id}`);
+        toast('Ad deleted.', 'ok');
+        go('/browse');
+      } catch (err) { toast(err.message, 'bad'); }
+    });
+  }
+
+  const reactForm = $('#reactivate-form', root);
+  if (reactForm) {
+    reactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api.post(`/vehicles/${v.id}/reactivation-request`, { message: reactForm.message.value });
+        toast('Reactivation request sent to admin.', 'ok');
+        go(`/vehicle/${v.id}`, { replace: true });
+      } catch (err) { if (!showFieldErrors(reactForm, err)) toast(err.message, 'bad'); }
+    });
+  }
 
   if (mine && $('#neg-host', root)) mountThread($('#neg-host', root), mine.id, { onChange: () => go(`/vehicle/${v.id}`, { replace: true }) });
   const form = $('#offer-form', root);
