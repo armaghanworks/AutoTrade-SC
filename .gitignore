@@ -1,18 +1,17 @@
-# Dependencies and build output
+# Dependencies and output
 node_modules/
-dist/
 coverage/
 
-# Secrets
+# Secrets and local data (never commit these)
 .env
 *.pem
 *.key
-
-# Uploads and logs
+backend/data/
+backend/uploads/
 uploads/
-*.log
 
-# Editor and OS files
+# Logs, editor and OS files
+*.log
 .vscode/
 .idea/
 .DS_Store
