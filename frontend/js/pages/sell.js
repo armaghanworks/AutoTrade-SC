@@ -5,7 +5,7 @@ import { placePicker } from '../places.js';
 const BODY = ['Hatchback', 'Sedan', 'SUV', 'Crossover', 'Van', 'Pickup'];
 const FUEL = ['Petrol', 'Diesel', 'Hybrid', 'Electric', 'CNG'];
 // Must match MIN_FLOOR_PERCENT in backend/src/utils/negotiation.js
-const MIN_FLOOR_PERCENT = 15;
+const MIN_FLOOR_PERCENT = 85;
 const fee = (cat, price) => (cat === 'Bike' ? Math.max(300, Math.round(price * 0.003)) : Math.max(1000, Math.round(price * 0.005)));
 
 export default async function sell({ root, params, go, state: st, isCurrent }) {
@@ -95,7 +95,9 @@ export default async function sell({ root, params, go, state: st, isCurrent }) {
   lowestInput.addEventListener('input', () => { lowestTouched = true; });
   priceInput.addEventListener('input', () => {
     const p = Number(priceInput.value.replace(/\D/g, '')) || 0;
-    if (!lowestTouched && p > 0) lowestInput.value = Math.round((p * 0.9) / 1000) * 1000;
+    if (!lowestTouched && p > 0) {
+      lowestInput.value = Math.max(Math.ceil((p * MIN_FLOOR_PERCENT) / 100), Math.round((p * 0.9) / 1000) * 1000);
+    }
     $('#lowest-hint', root).textContent = p > 0 ? `Hidden from buyers. An offer below this price is refused automatically. Allowed: ${moneyFull(Math.ceil((p * MIN_FLOOR_PERCENT) / 100))} to ${moneyFull(p)}.` : `Hidden from buyers. An offer below this price is refused automatically. It must be at least ${MIN_FLOOR_PERCENT}% of your price.`;
   });
 

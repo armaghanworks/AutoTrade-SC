@@ -30,9 +30,10 @@ export default async function details({ root, params, go, isCurrent }) {
     if (u && u.role === 'admin') return '<div class="notice-box info">Admins review ads but do not make offers.</div>';
     if (!u) return `<p class="muted" style="margin-bottom:14px">Log in to send an offer.</p><a class="btn btn-primary btn-block" href="#/login?next=/vehicle/${v.id}">Log in to make an offer</a>`;
     if (!u.verified) return `<div class="notice-box info">${u.verificationStatus === 'PENDING' ? 'Your CNIC is waiting for review. You can send offers once it is approved.' : 'Offers are for verified buyers, so sellers know who they are dealing with.'}</div><a class="btn btn-primary btn-block" href="#/verify">${u.verificationStatus === 'PENDING' ? 'See verification status' : 'Verify my CNIC'}</a>`;
+    const minAllowed = Math.ceil(v.price * 0.85);
     const offerForm = `<form id="offer-form" novalidate>
-        <div class="field"><label for="amount">${mine ? 'New offer (Rs)' : 'Your offer (Rs)'}</label><input class="input" id="amount" name="amount" inputmode="numeric" placeholder="${moneyFull(round(v.price * 0.92))}" autocomplete="off"></div>
-        <div class="chips" style="margin-bottom:12px">${[0.95, 0.9, 0.85].map((p) => `<button type="button" class="chip" data-amt="${round(v.price * p)}">${moneyFull(round(v.price * p))}</button>`).join('')}</div>
+        <div class="field"><label for="amount">${mine ? 'New offer (Rs)' : 'Your offer (Rs)'}</label><input class="input" id="amount" name="amount" inputmode="numeric" placeholder="${moneyFull(Math.max(minAllowed, round(v.price * 0.92)))}" autocomplete="off"></div>
+        <div class="chips" style="margin-bottom:12px">${[0.95, 0.9, 0.85].map((p) => { const amt = Math.max(minAllowed, round(v.price * p)); return `<button type="button" class="chip" data-amt="${amt}">${moneyFull(amt)}</button>`; }).join('')}</div>
         <div class="field"><label for="message">Message to the seller (optional)</label><input class="input" id="message" name="message" maxlength="500" placeholder="For example: I can pay in cash this week" autocomplete="off"></div>
         <button class="btn btn-primary btn-block" type="submit">Send offer</button>
       </form>`;
