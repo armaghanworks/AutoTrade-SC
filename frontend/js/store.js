@@ -1,4 +1,4 @@
-// Small shared state: the logged-in user, lookup lists and the unread notification count.
+// Small shared state:  the logged-in user, lookup lists and the unread notification count.
 import { api, session } from './api.js';
 
 export const state = { user: null, categories: [], locations: [], unread: 0, notices: [] };
