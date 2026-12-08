@@ -1,36 +1,88 @@
 # Progress Log
 
-One row per piece of work, with the real date, the person who did it, and a link to the commit. Dates and commit ids come from `git log`. Rows for work that is not committed yet are marked, and must be completed with the real commit id when it is pushed.
+Every row comes from `git log` of the real repository: real date, real author, real commit id. Nothing is back-dated. Commit links use `https://github.com/armaghanworks/AutoTrade-SC/commit/<id>`.
 
-Commit links use `https://github.com/armaghanworks/AutoTrade-SC/commit/<id>`.
+| Week | Date | What was done | Who did it | Notes | Commit |
+|---|---|---|---|---|---|
+| 1 | 29 Nov 2026 | Initial commit | Muhammad Armaghan Khan | Created on 29 Nov, after the 18 Nov proposal date | [18d9a9c](https://github.com/armaghanworks/AutoTrade-SC/commit/18d9a9c) |
+| 1 | 30 Nov 2026 | Add project skeleton, gitignore and environment template | Muhammad Armaghan Khan |  | [0d27df4](https://github.com/armaghanworks/AutoTrade-SC/commit/0d27df4) |
+| 1 | 30 Nov 2026 | Add low-fidelity wireframes for the main screens | Muhammad Armaghan Khan |  | [2f8b8c6](https://github.com/armaghanworks/AutoTrade-SC/commit/2f8b8c6) |
+| 1 | 30 Nov 2026 | Update PROGRESS_LOG.md | Muhammad Armaghan Khan |  | [b8d78bc](https://github.com/armaghanworks/AutoTrade-SC/commit/b8d78bc) |
+| 1 | 30 Nov 2026 | Revise Week 1 entry in Progress Log | Muhammad Armaghan Khan |  | [6b2496b](https://github.com/armaghanworks/AutoTrade-SC/commit/6b2496b) |
+| 1 | 30 Nov 2026 | Update PROGRESS_LOG.md | Muhammad Armaghan Khan | Progress log edited several times on the same day | [47aa1dc](https://github.com/armaghanworks/AutoTrade-SC/commit/47aa1dc) |
+| 1 | 30 Nov 2026 | Delete PROGRESS_LOG.md | Muhammad Armaghan Khan | Progress log deleted by mistake, restored later | [7365839](https://github.com/armaghanworks/AutoTrade-SC/commit/7365839) |
+| 2 | 3 Dec 2026 | Add Software Requirements Specification | Muhammad Roman |  | [2983f87](https://github.com/armaghanworks/AutoTrade-SC/commit/2983f87) |
+| 2 | 3 Dec 2026 | Add Software Design Specification with diagrams | Muhammad Roman |  | [6979ef5](https://github.com/armaghanworks/AutoTrade-SC/commit/6979ef5) |
+| 2 | 3 Dec 2026 | Add approved project proposal | Muhammad Roman |  | [8d2454f](https://github.com/armaghanworks/AutoTrade-SC/commit/8d2454f) |
+| 3 | 7 Dec 2026 | Delete PROGRESS_LOG.md | Muhammad Armaghan Khan | Progress log deleted by mistake, restored later | [fac9bfa](https://github.com/armaghanworks/AutoTrade-SC/commit/fac9bfa) |
+| 3 | 7 Dec 2026 | Frontrnd files | Muhammad Armaghan Khan |  | [aa8a21b](https://github.com/armaghanworks/AutoTrade-SC/commit/aa8a21b) |
+| 3 | 7 Dec 2026 | Update minimum floor percentage for offers and adjust price calculations in sell.js | Muhammad Armaghan Khan |  | [a96d24a](https://github.com/armaghanworks/AutoTrade-SC/commit/a96d24a) |
+| 3 | 7 Dec 2026 | Add database scripts | Muhammad Roman |  | [46807bc](https://github.com/armaghanworks/AutoTrade-SC/commit/46807bc) |
+| 3 | 7 Dec 2026 | Merge branch 'docs/srs-sds' of https://github.com/armaghanworks/AutoTrade-SC into docs/srs-sds | Muhammad Roman |  | [f5c8787](https://github.com/armaghanworks/AutoTrade-SC/commit/f5c8787) |
+| 3 | 7 Dec 2026 | Delete database directory | Muhammad Armaghan Khan | Database folder deleted by mistake, added back in 7224b39 | [31f4d7f](https://github.com/armaghanworks/AutoTrade-SC/commit/31f4d7f) |
+| 3 | 7 Dec 2026 | Merge docs/low-fi-prototype into main | Muhammad Armaghan Khan |  | [9da6c85](https://github.com/armaghanworks/AutoTrade-SC/commit/9da6c85) |
+| 3 | 7 Dec 2026 | Merge docs/low-fi-prototype into main | Muhammad Armaghan Khan |  | [68904aa](https://github.com/armaghanworks/AutoTrade-SC/commit/68904aa) |
+| 3 | 7 Dec 2026 | Restore PROGRESS_LOG.md | Muhammad Armaghan Khan | Restores the progress log | [2acb212](https://github.com/armaghanworks/AutoTrade-SC/commit/2acb212) |
+| 3 | 7 Dec 2026 | Merge remote-tracking branch 'origin/docs/srs-sds' | Muhammad Armaghan Khan |  | [4ffe424](https://github.com/armaghanworks/AutoTrade-SC/commit/4ffe424) |
+| 3 | 7 Dec 2026 | Restore PROGRESS_LOG.md | Muhammad Armaghan Khan | Restores the progress log | [c039e2b](https://github.com/armaghanworks/AutoTrade-SC/commit/c039e2b) |
+| 3 | 7 Dec 2026 | Remove accidental nested repository | Muhammad Armaghan Khan | A second .git folder was inside the project | [a740249](https://github.com/armaghanworks/AutoTrade-SC/commit/a740249) |
+| 3 | 7 Dec 2026 | Enhance admin functionalities: add ad management options and reactivation requests | Muhammad Armaghan Khan |  | [b375cd6](https://github.com/armaghanworks/AutoTrade-SC/commit/b375cd6) |
+| 3 | 7 Dec 2026 | Refactor budget handling in forYou and home pages: unify budget input methods and improve session storage management | Muhammad Armaghan Khan |  | [d420248](https://github.com/armaghanworks/AutoTrade-SC/commit/d420248) |
+| 3 | 7 Dec 2026 | Update environment configuration and improve .gitignore structure: add missing variables and clarify comments | Muhammad Armaghan Khan |  | [242c91f](https://github.com/armaghanworks/AutoTrade-SC/commit/242c91f) |
+| 4 | 8 Dec 2026 | Update README and PROGRESS_LOG: enhance project description, add member details, and improve log structure | Muhammad Armaghan Khan |  | [d2b3f99](https://github.com/armaghanworks/AutoTrade-SC/commit/d2b3f99) |
+| 4 | 8 Dec 2026 | Fix: escape city names in cityOptions | Muhammad Armaghan Khan | Same message as b1f6662 (duplicate commit) | [2568ccf](https://github.com/armaghanworks/AutoTrade-SC/commit/2568ccf) |
+| 4 | 8 Dec 2026 | Docs: update README (10 tables, 108 tests, 18 demo ads, 10-ad limit) | Muhammad Armaghan Khan |  | [2d5f712](https://github.com/armaghanworks/AutoTrade-SC/commit/2d5f712) |
+| 4 | 8 Dec 2026 | Docs: correct BR-9 (10 ads) and lowest price (85%) in change notes | Muhammad Armaghan Khan |  | [378b405](https://github.com/armaghanworks/AutoTrade-SC/commit/378b405) |
+| 4 | 8 Dec 2026 | Docs: add changes from the approved proposal | Muhammad Armaghan Khan |  | [89ed1e4](https://github.com/armaghanworks/AutoTrade-SC/commit/89ed1e4) |
+| 4 | 8 Dec 2026 | Fix: escape city names in cityOptions for improved security | Muhammad Armaghan Khan |  | [b1f6662](https://github.com/armaghanworks/AutoTrade-SC/commit/b1f6662) |
+| 4 | 8 Dec 2026 | Feat: add place search and distance feature with new requirements and design changes | Muhammad Armaghan Khan |  | [7fc1ac1](https://github.com/armaghanworks/AutoTrade-SC/commit/7fc1ac1) |
+| 4 | 8 Dec 2026 | Feat: add comprehensive automated test cases for various functionalities | Muhammad Armaghan Khan |  | [dba4942](https://github.com/armaghanworks/AutoTrade-SC/commit/dba4942) |
+| 4 | 8 Dec 2026 | Chore: initialize project with package.json and essential dependencies | Muhammad Roman | Replaces an earlier commit (bf7b7df) that showed under a wrong GitHub account because of a placeholder email. It was amended and force-pushed, which is a history rewrite | [c453dbf](https://github.com/armaghanworks/AutoTrade-SC/commit/c453dbf) |
+| 4 | 8 Dec 2026 | Fix: move package files into backend folder | Muhammad Roman | Package files were first added in the repo root, moved into backend/ | [6845b57](https://github.com/armaghanworks/AutoTrade-SC/commit/6845b57) |
+| 4 | 8 Dec 2026 | Fix: move .npmrc into backend folder | Muhammad Roman | .npmrc was first left in the repo root, moved into backend/ | [f196b83](https://github.com/armaghanworks/AutoTrade-SC/commit/f196b83) |
+| 4 | 8 Dec 2026 | Feat: add config and custom error classes | Muhammad Roman |  | [30918fe](https://github.com/armaghanworks/AutoTrade-SC/commit/30918fe) |
+| 4 | 8 Dec 2026 | Feat: add database layer (Oracle and SQLite drivers) | Muhammad Roman |  | [7246e85](https://github.com/armaghanworks/AutoTrade-SC/commit/7246e85) |
+| 4 | 8 Dec 2026 | Feat: add Oracle database scripts | Muhammad Roman |  | [7224b39](https://github.com/armaghanworks/AutoTrade-SC/commit/7224b39) |
+| 4 | 8 Dec 2026 | Feat: add Vehicle, Car, Bike, User and Offer models | Muhammad Roman |  | [7d5d3b7](https://github.com/armaghanworks/AutoTrade-SC/commit/7d5d3b7) |
+| 4 | 8 Dec 2026 | Feat: add repositories (all SQL) | Muhammad Roman |  | [510449d](https://github.com/armaghanworks/AutoTrade-SC/commit/510449d) |
+| 4 | 8 Dec 2026 | Feat: add validators, security and helper utilities | Muhammad Roman |  | [3fef49a](https://github.com/armaghanworks/AutoTrade-SC/commit/3fef49a) |
+| 4 | 8 Dec 2026 | Feat: add GeminiClient and PlaceSearchClient | Muhammad Roman |  | [a6ec75e](https://github.com/armaghanworks/AutoTrade-SC/commit/a6ec75e) |
+| 4 | 8 Dec 2026 | Feat: add auth, verification and notification services | Muhammad Roman |  | [893e623](https://github.com/armaghanworks/AutoTrade-SC/commit/893e623) |
+| 4 | 8 Dec 2026 | Feat: add listing and location services | Muhammad Roman |  | [86308cc](https://github.com/armaghanworks/AutoTrade-SC/commit/86308cc) |
+| 4 | 8 Dec 2026 | Feat: add offer and recommendation services | Muhammad Roman |  | [e0a8c59](https://github.com/armaghanworks/AutoTrade-SC/commit/e0a8c59) |
+| 4 | 8 Dec 2026 | Feat: add auth, rate limit, upload and error middleware | Muhammad Roman |  | [72a8ab9](https://github.com/armaghanworks/AutoTrade-SC/commit/72a8ab9) |
+| 4 | 8 Dec 2026 | Feat: add controllers and routes | Muhammad Roman |  | [84f02b4](https://github.com/armaghanworks/AutoTrade-SC/commit/84f02b4) |
+| 4 | 8 Dec 2026 | Feat: add app, container and server entry | Muhammad Roman |  | [d7ad88b](https://github.com/armaghanworks/AutoTrade-SC/commit/d7ad88b) |
+| 4 | 8 Dec 2026 | Test: add helpers, auth, verification and unit tests | Muhammad Roman |  | [5aa1ef3](https://github.com/armaghanworks/AutoTrade-SC/commit/5aa1ef3) |
+| 4 | 8 Dec 2026 | Test: add ad, inactive and negotiation tests | Muhammad Armaghan Khan | Authored by Armaghan although Jest tests are listed under Roman in the proposal | [746e50e](https://github.com/armaghanworks/AutoTrade-SC/commit/746e50e) |
+| 4 | 8 Dec 2026 | Test: add recommendation, places and Oracle driver tests | Muhammad Armaghan Khan | Authored by Armaghan although Jest tests are listed under Roman in the proposal | [b2a8bcb](https://github.com/armaghanworks/AutoTrade-SC/commit/b2a8bcb) |
+| 4 | 8 Dec 2026 | Feat: add comprehensive bug log with detailed entries and known limitations | Muhammad Roman | Bug log with real commit ids is added in a later commit | [6f45d89](https://github.com/armaghanworks/AutoTrade-SC/commit/6f45d89) |
+| 4 | 8 Dec 2026 | Fix: remove unnecessary whitespace in README and CHANGES_FROM_PROPOSAL documentation | Muhammad Armaghan Khan |  | [a4ec23e](https://github.com/armaghanworks/AutoTrade-SC/commit/a4ec23e) |
 
-| Week | Date | What was done | Who did it | Problems met | Next step | Commit link |
-|---|---|---|---|---|---|---|
-| 1 | 29 Nov 2026 | Repository created with the initial commit | Muhammad Armaghan Khan | The repository was created after the 18 Nov proposal date | Project skeleton and wireframes | [18d9a9c](https://github.com/armaghanworks/AutoTrade-SC/commit/18d9a9c) |
-| 1 | 30 Nov 2026 | Project skeleton, .gitignore and environment template | Muhammad Armaghan Khan | None | Low-fidelity wireframes | [0d27df4](https://github.com/armaghanworks/AutoTrade-SC/commit/0d27df4) |
-| 1 | 30 Nov 2026 | Low-fidelity wireframes for the main screens | Muhammad Armaghan Khan | None | Start this log, then SRS and SDS | [2f8b8c6](https://github.com/armaghanworks/AutoTrade-SC/commit/2f8b8c6) |
-| 1 | 30 Nov 2026 | Progress log started and the Week 1 entry revised | Muhammad Armaghan Khan | The log file was deleted and re-added several times | Keep one version of the file | [b8d78bc](https://github.com/armaghanworks/AutoTrade-SC/commit/b8d78bc) |
-| 2 | 3 Dec 2026 | Software Requirements Specification added | Muhammad Roman | None | SDS with diagrams | [2983f87](https://github.com/armaghanworks/AutoTrade-SC/commit/2983f87) |
-| 2 | 3 Dec 2026 | Software Design Specification with diagrams added | Muhammad Roman | None | Add the approved proposal | [6979ef5](https://github.com/armaghanworks/AutoTrade-SC/commit/6979ef5) |
-| 2 | 3 Dec 2026 | Approved project proposal added to the repository | Muhammad Roman | None | Add the database scripts and the code | [8d2454f](https://github.com/armaghanworks/AutoTrade-SC/commit/8d2454f) |
-| 3 | 7 Dec 2026 | Front-end files added | Muhammad Armaghan Khan | None | Backend and database | [aa8a21b](https://github.com/armaghanworks/AutoTrade-SC/commit/aa8a21b) |
-| 3 | 7 Dec 2026 | Minimum floor percentage for offers and price calculation updated in sell.js | Muhammad Armaghan Khan | The percentage had to match the backend rule | Check the number in the docs | [a96d24a](https://github.com/armaghanworks/AutoTrade-SC/commit/a96d24a) |
-| 3 | 7 Dec 2026 | Database scripts added | Muhammad Roman | The database folder had been deleted by mistake in an earlier commit | Run the scripts on Oracle | [46807bc](https://github.com/armaghanworks/AutoTrade-SC/commit/46807bc) |
-| 3 | 7 Dec 2026 | Merged the docs/srs-sds branch | Muhammad Roman | Merge conflicts around the progress log | Remove the nested repository | [f5c8787](https://github.com/armaghanworks/AutoTrade-SC/commit/f5c8787) |
-| 3 | 7 Dec 2026 | Removed an accidental nested repository and restored the progress log | Muhammad Armaghan Khan | A second .git folder was inside the project | Admin features | [a740249](https://github.com/armaghanworks/AutoTrade-SC/commit/a740249) |
-| 3 | 7 Dec 2026 | Admin features: ad management and reactivation requests | Muhammad Armaghan Khan | None | Budget input | [b375cd6](https://github.com/armaghanworks/AutoTrade-SC/commit/b375cd6) |
-| 3 | 7 Dec 2026 | Budget input unified on the For you and home pages, with session storage | Muhammad Armaghan Khan | The budget was entered in two different ways | Environment file | [d420248](https://github.com/armaghanworks/AutoTrade-SC/commit/d420248) |
-| 3 | 7 Dec 2026 | Environment template and .gitignore improved | Muhammad Armaghan Khan | Variables were missing from .env.example | Code review and test run | [242c91f](https://github.com/armaghanworks/AutoTrade-SC/commit/242c91f) |
-| 4 | 8 Dec 2026 | Code review and full test run: 11 tests failed, then all 108 passed after the fixes in `docs/BUG_LOG.md` | (name of the member who commits it) | Failing tests, missing login limit, upload type check, cached sold ads | Commit each fix on its own branch with a pull request | (add commit id after you commit) |
-| 4 | (date) | Documentation brought up to date (README, test cases, change notes, bug log) | (name) | Docs still said 5 ads and 15% | Update SRS and SDS PDFs | (add commit id) |
-| 4 | (date) | SRS and SDS updated to 10 tables, 10-ad limit, 85% lowest price | (name) | None yet | Final report and high-fidelity prototype | (add commit id) |
-| 4 | (date) | Final report, high-fidelity prototype link, tag v1.0 | (name) | None yet | Viva preparation | (add commit id) |
+## Commit count (from `git log`, all author names of one person added together)
 
-## Commit count so far (from `git shortlog`)
+| Member | All commits | Meaningful commits* | Different days |
+|---|---|---|---|
+| Muhammad Armaghan Khan | 31 | 23 | 4 (29 Nov, 30 Nov, 7 Dec, 8 Dec) |
+| Muhammad Roman | 23 | 22 | 3 (3 Dec, 7 Dec, 8 Dec) |
 
-| Member | Commits | Different days |
-|---|---|---|
-| Muhammad Armaghan Khan (also appears as "Armaghan") | 20 | 3 (29 Nov, 30 Nov, 7 Dec) |
-| Muhammad Roman (appears as "Mohammad Roman") | 5 | 2 (3 Dec, 7 Dec) |
+*Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful.
 
-The proposal asks for at least 15 meaningful commits per member on at least 5 different days. The rows marked "Week 4" are planned work that is not committed yet. Add each row's commit id only after the work is really committed on that day.
+The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members have more than 15 commits, but both have fewer than 5 different days. The history cannot be extended backwards, so this shortfall is recorded here as it is.
+
+## Notes about how the work was committed
+
+- **Straight to `main`.** Work was committed directly to `main` instead of feature branches with reviewed pull requests, as the proposal planned. No pull requests were opened.
+- **Backend uploaded late.** The backend, database scripts and tests were developed in a separate project folder and uploaded to this repository on 8 Dec in separate commits, one layer at a time. The commit dates are the real upload dates, not the dates the code was written.
+- **History rewrite.** Commit `c453dbf` replaced `bf7b7df`, which was authored with a placeholder email and showed under another GitHub account. It was amended and force-pushed once. No other history was rewritten.
+- **Author names.** Armaghan appears under three names or emails and Roman under two, because Git was configured differently on different computers. The `.mailmap` file joins them for `git shortlog`.
+- **Mistakes that were fixed with new commits:** progress log and database folder deleted and restored, a nested repository removed, package files moved into `backend/`.
+- **Real bugs found and fixed** are listed with their commits in `docs/BUG_LOG.md`.
+
+## Still to do
+
+- Update the SRS and SDS PDFs to 10 tables, 10 ads, counter offers, OpenStreetMap and the 85% lowest price.
+- High-fidelity prototype link and final report.
+- Run the manual tests in `docs/MANUAL_TEST_CASES.md` and fill in the Result column.
+- Add the instructor as a collaborator and tag `v1.0`.
+- Add rows to this log only after the work is committed, with its real commit id.
