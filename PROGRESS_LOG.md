@@ -56,24 +56,29 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 4 | 8 Dec 2026 | Test: add helpers, auth, verification and unit tests | Muhammad Roman |  | [5aa1ef3](https://github.com/armaghanworks/AutoTrade-SC/commit/5aa1ef3) |
 | 4 | 8 Dec 2026 | Test: add ad, inactive and negotiation tests | Muhammad Armaghan Khan | Authored by Armaghan although Jest tests are listed under Roman in the proposal | [746e50e](https://github.com/armaghanworks/AutoTrade-SC/commit/746e50e) |
 | 4 | 8 Dec 2026 | Test: add recommendation, places and Oracle driver tests | Muhammad Armaghan Khan | Authored by Armaghan although Jest tests are listed under Roman in the proposal | [b2a8bcb](https://github.com/armaghanworks/AutoTrade-SC/commit/b2a8bcb) |
-| 4 | 8 Dec 2026 | Feat: add comprehensive bug log with detailed entries and known limitations | Muhammad Roman | Bug log with real commit ids is added in a later commit | [6f45d89](https://github.com/armaghanworks/AutoTrade-SC/commit/6f45d89) |
-| 4	| 8 Dec 2026 | Fix: update vehicle image URLs in 02_insert_data.sql	| Muhammad Armaghan Khan | | [837fe59] (https://github.com/armaghanworks/AutoTrade-SC/commit/837fe59)|
-| 4	| 8 Dec 2026 | Test: correct the test case number for admin ad management (TC107) | Muhammad Armaghan Khan | Fixes the duplicate TC33 |	[8502c52] (https://github.com/armaghanworks/AutoTrade-SC/commit/8502c52) |
-| 4	| 8 Dec 2026 | Docs: add real commit ids to the bug log | Muhammad Roman | | [af928b1] (https://github.com/armaghanworks/AutoTrade-SC/commit/af928b1)
-| 4	| 8 Dec 2026 | Docs: update progress log with real history and counts |	Muhammad Armaghan Khan | | [fdc35fe] (https://github.com/armaghanworks/AutoTrade-SC/commit/fdc35fe) |
-| 4	| 8 Dec 2026 | Docs: add manual and front-end test cases | Muhammad Armaghan Khan | | [7167504] (https://github.com/armaghanworks/AutoTrade-SC/commit/7167504) |
-| 4	| 8 Dec 2026 | Chore: add .mailmap to join author identities | Muhammad Armaghan Khan | | [5fde7b9] (https://github.com/armaghanworks/AutoTrade-SC/commit/5fde7b9) |
+| 4 | 8 Dec 2026 | Feat: add comprehensive bug log with detailed entries and known limitations | Muhammad Roman | Bug log; real commit ids were added in af928b1 | [6f45d89](https://github.com/armaghanworks/AutoTrade-SC/commit/6f45d89) |
+| 4 | 8 Dec 2026 | Fix: remove unnecessary whitespace in README and CHANGES_FROM_PROPOSAL documentation | Muhammad Armaghan Khan |  | [a4ec23e](https://github.com/armaghanworks/AutoTrade-SC/commit/a4ec23e) |
+| 4 | 8 Dec 2026 | Fix: update vehicle image URLs in 02_insert_data.sql for accuracy | Muhammad Armaghan Khan |  | [837fe59](https://github.com/armaghanworks/AutoTrade-SC/commit/837fe59) |
+| 4 | 8 Dec 2026 | Test: correct test case number for admin ad management functionality | Muhammad Armaghan Khan | Fixes the duplicate test ID TC33 (admin test is now TC107) | [8502c52](https://github.com/armaghanworks/AutoTrade-SC/commit/8502c52) |
+| 4 | 8 Dec 2026 | Docs: add real commit ids to the bug log | Muhammad Roman |  | [af928b1](https://github.com/armaghanworks/AutoTrade-SC/commit/af928b1) |
+| 4 | 8 Dec 2026 | Docs: update progress log with real history and counts | Muhammad Armaghan Khan |  | [fdc35fe](https://github.com/armaghanworks/AutoTrade-SC/commit/fdc35fe) |
+| 4 | 8 Dec 2026 | Docs: add manual and front-end test cases | Muhammad Armaghan Khan |  | [7167504](https://github.com/armaghanworks/AutoTrade-SC/commit/7167504) |
+| 4 | 8 Dec 2026 | Chore: add .mailmap to join author identities | Muhammad Armaghan Khan |  | [5fde7b9](https://github.com/armaghanworks/AutoTrade-SC/commit/5fde7b9) |
+| 4 | 8 Dec 2026 | Chore: clean up .mailmap | Muhammad Armaghan Khan | A shell command had been pasted into the file; this cleans it | [3a8f9d4](https://github.com/armaghanworks/AutoTrade-SC/commit/3a8f9d4) |
+| 4 | 8 Dec 2026 | Docs: update bug log with additional test ID corrections and references | Muhammad Roman |  | [7903d16](https://github.com/armaghanworks/AutoTrade-SC/commit/7903d16) |
+| 4 | 9 Dec 2026 | Docs: update progress log and bug log with recent entries and corrections | Muhammad Roman |  | [b50aa84](https://github.com/armaghanworks/AutoTrade-SC/commit/b50aa84) |
+| 4 | 9 Dec 2026 | Feat: enhance SQL queries with detailed vehicle and listing information | Muhammad Roman | Updates database/03_queries.sql | [0d6a6d6](https://github.com/armaghanworks/AutoTrade-SC/commit/0d6a6d6) |
 
 ## Commit count (from `git log`, all author names of one person added together)
 
 | Member | All commits | Meaningful commits* | Different days |
 |---|---|---|---|
-| Muhammad Armaghan Khan | 31 | 23 | 4 (29 Nov, 30 Nov, 7 Dec, 8 Dec) |
-| Muhammad Roman | 23 | 22 | 3 (3 Dec, 7 Dec, 8 Dec) |
+| Muhammad Armaghan Khan | 37 | 29 | 4 (29 Nov, 30 Nov, 7 Dec, 8 Dec) |
+| Muhammad Roman | 27 | 26 | 4 (3 Dec, 7 Dec, 8 Dec, 9 Dec) |
 
 *Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful.
 
-The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members have more than 15 commits, but both have fewer than 5 different days. The history cannot be extended backwards, so this shortfall is recorded here as it is.
+The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members have more than 15 meaningful commits. The number of different days is below 5 for both. The history cannot be extended backwards, so this shortfall is recorded here as it is.
 
 ## Notes about how the work was committed
 
