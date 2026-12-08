@@ -1,4 +1,4 @@
-// Small shared state:  the logged-in user, lookup lists and the unread notification count.
+// Small shared state: the logged-in user, lookup lists and the unread notification count.
 import { api, session } from './api.js';
 
 export const state = { user: null, categories: [], locations: [], unread: 0, notices: [] };
@@ -18,5 +18,6 @@ export async function loadUser() {
 export function setSession(token, user) { session.set(token); state.user = user; state.unread = 0; state.notices = []; emit(); }
 export function logout() { session.clear(); state.user = null; state.unread = 0; state.notices = []; emit(); }
 export const catId = (name) => (state.categories.find((c) => c.name === name) || {}).id;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const cityOptions = (selected, placeholder = 'Any city') =>
-  `<option value="">${placeholder}</option>` + state.locations.map((l) => `<option value="${l.id}" ${String(selected) === String(l.id) ? 'selected' : ''}>${l.city}</option>`).join('');
+  `<option value="">${placeholder}</option>` + state.locations.map((l) => `<option value="${l.id}" ${String(selected) === String(l.id) ? 'selected' : ''}>${esc(l.city)}</option>`).join('');
