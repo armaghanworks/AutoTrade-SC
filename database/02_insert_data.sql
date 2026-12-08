@@ -1,6 +1,5 @@
 -- AutoTrade demo data. Run as the AUTOTRADE user AFTER 01_create_tables.sql (open the file, press F5 "Run Script").
--- Plain INSERT statements: the demo accounts, all 18 demo ads and their pictures live in Oracle, and you can read or
--- change them in SQL Developer. No "npm run seed" is needed any more.
+-- Plain INSERT statements: the demo accounts, all 18 demo ads and their pictures live in Oracle
 --
 -- ACCOUNTS CREATED HERE (three demo accounts, all with the password  Demo1234)
 --   armaghan@autotrade.pk   (Muhammad Armaghan Khan)  verified
@@ -11,17 +10,14 @@
 -- The admin is NOT in this file: the server creates it from ADMIN_EMAIL / ADMIN_PASSWORD in .env on its first start.
 --
 -- PASSWORDS: the password_hash column holds a bcrypt hash, never the plain password (the login compares hashes).
---   To make a hash for a different password, run in the backend folder:
---   node -e "console.log(require('bcryptjs').hashSync('YourPassword1', 10))"
---   then: UPDATE Users SET password_hash = '<paste hash>' WHERE email = 'armaghan@autotrade.pk';  COMMIT;
---
+
 -- PICTURES: photo_url holds the address of an image (external URLs for demo ads, or /uploads/vehicles/... for local uploads).
 --   A NULL photo_url makes the site draw a car or bike illustration instead. To give an ad a picture:
 --   UPDATE Vehicles SET photo_url = 'https://.../picture.jpg' WHERE vehicle_id = 1;  COMMIT;
 --   (max 200 characters). Pictures uploaded from the Sell page by real users are saved in backend/uploads/vehicles/
 --   and stored here as /uploads/vehicles/... paths automatically.
 --
--- LOWEST PRICE: every ad has a lowest_price (about 88% of its asking price here). It is hidden from buyers: an offer below it
+-- LOWEST PRICE: every ad has a lowest_price. It is hidden from buyers: an offer below it
 --   is refused with "Price is too low, not acceptable." The app also requires lowest_price to be at least 85% of the price.
 --   To change one: UPDATE Vehicles SET lowest_price = 4000000 WHERE vehicle_id = 1;  COMMIT;
 --
@@ -80,41 +76,41 @@ INSERT INTO Users (user_id, name, email, password_hash, phone, user_role, verifi
 
 -- Vehicles (18 total: 10 for owner_id 1 = Armaghan, 8 for owner_id 2 = Roman; Islamabad places 1-9 first, then other cities 10-18)
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (1, 1, 1, 11, 'Toyota Corolla Altis 2018', 'Toyota', 'Corolla Altis', 2018, 4650000, 4090000, 13, 62000, 'Petrol', 'Sedan', 5, NULL, 'First owner, original paint, full service history.', 'https://images.unsplash.com/photo-1619682817481-e994891cd1f5?w=600');
+  VALUES (1, 1, 1, 11, 'Toyota Corolla Altis 2018', 'Toyota', 'Corolla Altis', 2018, 4650000, 4090000, 13, 62000, 'Petrol', 'Sedan', 5, NULL, 'First owner, original paint, full service history.', 'https://www.car4sure.com/upload/car_post/0a03ef65a8666a4515b10695b47e5653.JPG?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (2, 2, 1, 13, 'Honda City Aspire 2020', 'Honda', 'City Aspire', 2020, 4300000, 3785000, 14, 38000, 'Petrol', 'Sedan', 5, NULL, 'Sunroof, alloy rims, maintained by the dealer.', 'https://images.unsplash.com/photo-1761315087712-4b1bd53ce39b?w=600');
+  VALUES (2, 2, 1, 13, 'Honda City Aspire 2020', 'Honda', 'City Aspire', 2020, 4300000, 3785000, 14, 38000, 'Petrol', 'Sedan', 5, NULL, 'Sunroof, alloy rims, maintained by the dealer.', 'https://i.ytimg.com/vi/SQaATkgx6Tw/maxresdefault.jpg?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (3, 1, 2, 12, 'Yamaha YBR 125G 2020', 'Yamaha', 'YBR 125G', 2020, 330000, 290000, 42, 18000, 'Petrol', NULL, NULL, 125, 'Sporty looks, smooth engine, all papers complete.', 'https://images.unsplash.com/photo-1762012507866-ef40646195c0?w=600');
+  VALUES (3, 1, 2, 12, 'Yamaha YBR 125 2020', 'Yamaha', 'YBR 125G', 2020, 330000, 290000, 42, 18000, 'Petrol', NULL, NULL, 125, 'Sporty looks, smooth engine, all papers complete.', 'https://i.ytimg.com/vi/OYD389CTOss/maxresdefault.jpg?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (4, 2, 1, 11, 'Suzuki Alto VXL 2019', 'Suzuki', 'Alto VXL', 2019, 1950000, 1715000, 20, 41000, 'Petrol', 'Hatchback', 4, NULL, 'Automatic, very low running cost, ideal for city use.', 'https://images.unsplash.com/photo-1663852408695-f57f4d75a536?w=600');
+  VALUES (4, 2, 1, 11, 'Suzuki Alto VXL 2019', 'Suzuki', 'Alto VXL', 2019, 1950000, 1715000, 20, 41000, 'Petrol', 'Hatchback', 4, NULL, 'Automatic, very low running cost, ideal for city use.', 'https://sigmamotors.pk/wp-content/uploads/2026/04/WhatsApp-Image-2026-04-29-at-1.54.55-PM.jpeg?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (5, 1, 1, 14, 'KIA Sportage Alpha 2021', 'KIA', 'Sportage Alpha', 2021, 7550000, 6645000, 11, 33000, 'Petrol', 'SUV', 5, NULL, 'Panoramic roof, leather seats, one owner.', 'https://images.unsplash.com/photo-1698543252450-463b8b16e567?w=600');
+  VALUES (5, 1, 1, 14, 'KIA Sportage Alpha 2021', 'KIA', 'Sportage Alpha', 2021, 7550000, 6645000, 11, 33000, 'Petrol', 'SUV', 5, NULL, 'Panoramic roof, leather seats, one owner.', 'https://prod.pictures.autoscout24.net/listing-images/5c1b9524-b6be-47ac-83eb-a0b5af4c072f_42f6c4f6-f3c8-4ff7-9ddb-1763e8b89c21.jpg/1920x1080.webp?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
   VALUES (6, 2, 1, 14, 'Toyota Yaris ATIV X 2021', 'Toyota', 'Yaris ATIV X', 2021, 4050000, 3565000, 15, 27000, 'Petrol', 'Sedan', 5, NULL, 'Almost new, still under the dealer warranty.', 'https://images.unsplash.com/photo-1619682817481-e994891cd1f5?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (7, 1, 1, 11, 'MG HS Essence 2021', 'MG', 'HS Essence', 2021, 7200000, 6335000, 11, 36000, 'Petrol', 'Crossover', 5, NULL, 'Smart key, 360 camera, serviced on schedule.', 'https://images.unsplash.com/photo-1698543252450-463b8b16e567?w=600');
+  VALUES (7, 1, 1, 11, 'MG HS Essence 2021', 'MG', 'HS Essence', 2021, 7200000, 6335000, 11, 36000, 'Petrol', 'Crossover', 5, NULL, 'Smart key, 360 camera, serviced on schedule.', 'https://images10.gaadi.com/usedcar_image/5654627/original/processed_dc4e132ec74dd075bdaf7f6bbdb288df.jpg?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (8, 2, 2, 13, 'Suzuki GD 110S 2022', 'Suzuki', 'GD 110S', 2022, 305000, 270000, 48, 7000, 'Petrol', NULL, NULL, 110, 'Waiting for admin approval.', 'https://images.unsplash.com/photo-1677587690975-20d44c7e6d31?w=600');
+  VALUES (8, 2, 2, 13, 'Suzuki GD 110S 2022', 'Suzuki', 'GD 110S', 2022, 305000, 270000, 48, 7000, 'Petrol', NULL, NULL, 110, 'Waiting for admin approval.', 'https://cache1.pakwheels.com/ad_pictures/1365/suzuki-gd-110s-2022-136519104.webp?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (9, 1, 1, 12, 'Suzuki Cultus Auto Gear Shift 2022', 'Suzuki', 'Cultus Auto Gear Shift', 2022, 3300000, 2905000, 18, 15000, 'Petrol', 'Hatchback', 5, NULL, 'Waiting for admin approval.', 'https://images.unsplash.com/photo-1663852408695-f57f4d75a536?w=600');
+  VALUES (9, 1, 1, 12, 'Suzuki Cultus Auto Gear Shift 2022', 'Suzuki', 'Cultus Auto Gear Shift', 2022, 3300000, 2905000, 18, 15000, 'Petrol', 'Hatchback', 5, NULL, 'Waiting for admin approval.', 'https://cache2.pakwheels.com/ad_pictures/1145/suzuki-cultus-auto-gear-shift-vxl-2022-114590510.webp?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (10, 1, 1, 19, 'Honda Civic Oriel 2017', 'Honda', 'Civic Oriel', 2017, 4600000, 4050000, 13, 71000, 'Petrol', 'Sedan', 5, NULL, 'Turbo model, touchscreen, accident free.', 'https://images.unsplash.com/photo-1761315087712-4b1bd53ce39b?w=600');
+  VALUES (10, 1, 1, 19, 'Honda Civic Oriel 2017', 'Honda', 'Civic Oriel', 2017, 4600000, 4050000, 13, 71000, 'Petrol', 'Sedan', 5, NULL, 'Turbo model, touchscreen, accident free.', 'https://brabantcustom.nl/wp-content/uploads/2022/02/Airlift-Performance-airride-Honda-Civic-10th.jpg?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (11, 2, 2, 17, 'Honda CG 125 2021', 'Honda', 'CG 125', 2021, 270000, 240000, 45, 14000, 'Petrol', NULL, NULL, 125, 'Self start, new chain kit, first owner.', 'https://images.unsplash.com/photo-1762012507866-ef40646195c0?w=600');
+  VALUES (11, 2, 2, 17, 'Honda CG 125 2021', 'Honda', 'CG 125', 2021, 270000, 240000, 45, 14000, 'Petrol', NULL, NULL, 125, 'Self start, new chain kit, first owner.', 'https://i.ytimg.com/vi/34eg1omFDP8/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGGUgZShlMA8=&rs=AOn4CLCEl56hdzb_z48FnFNzhrpzBjrwPA?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (12, 1, 2, 15, 'Honda CB 150F 2022', 'Honda', 'CB 150F', 2022, 430000, 380000, 38, 8000, 'Petrol', NULL, NULL, 150, 'Digital meter, disc brake, like new.', 'https://tse3.mm.bing.net/th/id/OIP.fYEg1_jBSzKd6Sq0I-rumwAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3?w=600');
+  VALUES (12, 1, 2, 15, 'Honda CB 150F 2022', 'Honda', 'CB 150F', 2022, 430000, 380000, 38, 8000, 'Petrol', NULL, NULL, 150, 'Digital meter, disc brake, like new.', 'https://i.ytimg.com/vi/EHyhDtz95sA/oar2.jpg?sqp=-oaymwEkCJUDENAFSFqQAgHyq4qpAxMIARUAAAAAJQAAyEI9AICiQ3gB&rs=AOn4CLDofVlap-U98S5KwjIx1uXrIx-R1A?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
   VALUES (13, 2, 1, 16, 'Changan Alsvin Lumiere 2022', 'Changan', 'Alsvin Lumiere', 2022, 3900000, 3430000, 15, 22000, 'Petrol', 'Sedan', 5, NULL, 'Under warranty, leather interior, spotless.', 'https://autos.hamariweb.com/images/carimages/car_6477_210834.jpg?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (14, 1, 1, 24, 'Suzuki Swift DLX 2020', 'Suzuki', 'Swift DLX', 2020, 3050000, 2685000, 16, 29000, 'Petrol', 'Hatchback', 5, NULL, 'Push start, rear camera, bumper to bumper original.', 'https://images.unsplash.com/photo-1663852408695-f57f4d75a536?w=600');
+  VALUES (14, 1, 1, 24, 'Suzuki Swift 2023', 'Suzuki', 'Swift', 2023, 3050000, 2685000, 16, 29000, 'Petrol', 'Hatchback', 5, NULL, 'Push start, rear camera, bumper to bumper original.', 'https://images.unsplash.com/photo-1663852408695-f57f4d75a536?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (15, 2, 2, 21, 'Suzuki GS 150 2021', 'Suzuki', 'GS 150', 2021, 340000, 300000, 40, 12000, 'Petrol', NULL, NULL, 150, 'Waiting for admin approval.', 'https://images.unsplash.com/photo-1677587690975-20d44c7e6d31?w=600');
+  VALUES (15, 2, 2, 21, 'Suzuki GS 150 2021', 'Suzuki', 'GS 150', 2021, 340000, 300000, 40, 12000, 'Petrol', NULL, NULL, 150, 'Waiting for admin approval.', 'https://i.ytimg.com/vi/iH64YojFIh0/maxresdefault.jpg?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (16, 1, 2, 16, 'Honda CD 70 2022', 'Honda', 'CD 70', 2022, 155000, 135000, 60, 9000, 'Petrol', NULL, NULL, 70, 'Sold last week.', 'https://images.unsplash.com/photo-1595472167001-dbe2069e1b07?w=600');
+  VALUES (16, 1, 2, 16, 'Kawasaki Ninja 400', 'Kawasaki', 'Ninja 400', 2023, 9055000, 8555000, 25, 9000, 'Petrol', NULL, NULL, 399, 'Sold last week.', 'https://images.unsplash.com/photo-1595472167001-dbe2069e1b07?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (17, 1, 1, 30, 'Daihatsu Mira 2015', 'Daihatsu', 'Mira', 2015, 1750000, 1540000, 21, 74000, 'Petrol', 'Hatchback', 4, NULL, 'Small, thrifty and easy to park. Sold.', 'https://images.unsplash.com/photo-1663852408695-f57f4d75a536?w=600');
+  VALUES (17, 1, 1, 30, 'Daihatsu Mira 2015', 'Daihatsu', 'Mira', 2015, 1750000, 1540000, 21, 74000, 'Petrol', 'Hatchback', 4, NULL, 'Small, thrifty and easy to park. Sold.', 'https://sbimotor.com/uploads/car/images/366306/1559420686A.jpg?w=600');
 INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, price, lowest_price, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
-  VALUES (18, 2, 1, 19, 'Honda BR-V 2019', 'Honda', 'BR-V', 2019, 4700000, 4135000, 12, 52000, 'Petrol', 'SUV', 7, NULL, 'Seven seater, sold to the first buyer.', 'https://images.unsplash.com/photo-1761315087712-4b1bd53ce39b?w=600');
+  VALUES (18, 2, 1, 19, 'Honda BR-V 2019', 'Honda', 'BR-V', 2019, 4700000, 4135000, 12, 52000, 'Petrol', 'SUV', 7, NULL, 'Seven seater, sold to the first buyer.', 'https://vianke.com/wp-content/uploads/2022/09/290112827_1015829199305370_429069588336844748_n-e1663906622519.jpeg?w=600');
 
 -- Listings
 -- Armaghan (10): 7 ACTIVE (1, 3, 5, 7, 10, 12, 14), 2 SOLD (16, 17), 1 PENDING (9)

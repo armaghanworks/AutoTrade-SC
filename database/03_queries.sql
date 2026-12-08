@@ -1,4 +1,37 @@
--- Useful queries for checking the data in SQL Developer (and for the viva). Run as the AUTOTRADE user.
+SELECT v.vehicle_id,
+       v.title,
+       v.brand,
+       v.model_name,
+       v.model_year,
+       v.price,
+       v.lowest_price,
+       v.fuel_average,
+       v.kilometers,
+       v.fuel_type,
+       c.category_name                       AS category,
+       loc.city                              AS location,
+       l.status                              AS listing_status,
+       CASE l.status
+            WHEN 'ACTIVE'   THEN 'Available'
+            WHEN 'SOLD'     THEN 'Sold'
+            WHEN 'PENDING'  THEN 'Waiting for admin approval'
+            WHEN 'INACTIVE' THEN 'Hidden by seller or admin'
+            WHEN 'REJECTED' THEN 'Rejected by admin'
+       END                                   AS status_meaning,
+       CASE WHEN l.status = 'SOLD' THEN 'Sold' ELSE 'Unsold' END AS sold_or_unsold,
+       l.rejection_reason,
+       l.post_date,
+       u.user_id                             AS owner_id,
+       u.name                                AS owner_name,
+       u.email                               AS owner_email,
+       u.phone                               AS owner_phone,
+       u.verification_status                 AS owner_verified
+FROM   Vehicles   v
+JOIN   Listings   l   ON l.vehicle_id  = v.vehicle_id
+JOIN   Users      u   ON u.user_id     = v.owner_id
+JOIN   Categories c   ON c.category_id = v.category_id
+JOIN   Locations  loc ON loc.location_id = v.location_id
+ORDER  BY l.status, v.vehicle_id;
 
 -- 1. Live ads with their seller, city and category (JOIN of five tables)
 SELECT v.vehicle_id, v.title, v.price, c.category_name, l.city, u.name AS seller, u.verification_status
@@ -59,3 +92,4 @@ SELECT 'Vehicles', COUNT(*) FROM Vehicles UNION ALL
 SELECT 'Listings', COUNT(*) FROM Listings UNION ALL
 SELECT 'Offers', COUNT(*) FROM Offers UNION ALL
 SELECT 'Notifications', COUNT(*) FROM Notifications;
+
