@@ -10,7 +10,7 @@ Repository: https://github.com/armaghanworks/AutoTrade-SC
 | Muhammad Roman | 09-131242-046 | [romio7619](https://github.com/romio7619) |
 | Muhammad Armaghan Khan | 09-131242-052 | [armaghanworks](https://github.com/armaghanworks) |
 
-Instructor: Engr. Saad Mazhar Khan 
+Instructor: Engr. Saad Mazhar Khan
 
 ## What it does
 
