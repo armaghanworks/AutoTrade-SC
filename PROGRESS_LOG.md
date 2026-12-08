@@ -57,7 +57,12 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 4 | 8 Dec 2026 | Test: add ad, inactive and negotiation tests | Muhammad Armaghan Khan | Authored by Armaghan although Jest tests are listed under Roman in the proposal | [746e50e](https://github.com/armaghanworks/AutoTrade-SC/commit/746e50e) |
 | 4 | 8 Dec 2026 | Test: add recommendation, places and Oracle driver tests | Muhammad Armaghan Khan | Authored by Armaghan although Jest tests are listed under Roman in the proposal | [b2a8bcb](https://github.com/armaghanworks/AutoTrade-SC/commit/b2a8bcb) |
 | 4 | 8 Dec 2026 | Feat: add comprehensive bug log with detailed entries and known limitations | Muhammad Roman | Bug log with real commit ids is added in a later commit | [6f45d89](https://github.com/armaghanworks/AutoTrade-SC/commit/6f45d89) |
-| 4 | 8 Dec 2026 | Fix: remove unnecessary whitespace in README and CHANGES_FROM_PROPOSAL documentation | Muhammad Armaghan Khan |  | [a4ec23e](https://github.com/armaghanworks/AutoTrade-SC/commit/a4ec23e) |
+| 4	| 8 Dec 2026 | Fix: update vehicle image URLs in 02_insert_data.sql	| Muhammad Armaghan Khan | | [837fe59] (https://github.com/armaghanworks/AutoTrade-SC/commit/837fe59)|
+| 4	| 8 Dec 2026 | Test: correct the test case number for admin ad management (TC107) | Muhammad Armaghan Khan | Fixes the duplicate TC33 |	[8502c52] (https://github.com/armaghanworks/AutoTrade-SC/commit/8502c52) |
+| 4	| 8 Dec 2026 | Docs: add real commit ids to the bug log | Muhammad Roman | | [af928b1] (https://github.com/armaghanworks/AutoTrade-SC/commit/af928b1)
+| 4	| 8 Dec 2026 | Docs: update progress log with real history and counts |	Muhammad Armaghan Khan | | [fdc35fe] (https://github.com/armaghanworks/AutoTrade-SC/commit/fdc35fe) |
+| 4	| 8 Dec 2026 | Docs: add manual and front-end test cases | Muhammad Armaghan Khan | | [7167504] (https://github.com/armaghanworks/AutoTrade-SC/commit/7167504) |
+| 4	| 8 Dec 2026 | Chore: add .mailmap to join author identities | Muhammad Armaghan Khan | | [5fde7b9] (https://github.com/armaghanworks/AutoTrade-SC/commit/5fde7b9) |
 
 ## Commit count (from `git log`, all author names of one person added together)
 
