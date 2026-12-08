@@ -1,6 +1,6 @@
 # Changes from the approved proposal
 
-The proposal was dated 18 Nov 2026. This page lists what is different in the final project and why, so the SRS, SDS, report and viva all say the same thing.
+The proposal was dated 18 Nov 2026. This page lists what is different in the final project and why, so the SRS, SDS, report and viva all say the same thing. 
 
 ## Changed or added
 
