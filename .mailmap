@@ -1,9 +1,3 @@
-cd D:\AutoTrade-SC\AutoTrade-SC
-@"
-# Joins the different names and emails each person committed with, so ``git shortlog -sne`` counts one person once.
-# Format: Proper Name <proper email> Name used in the old commit <email used in the old commit>
-
+# Joins the different names and emails each person committed with, so git shortlog -sne counts one person once.
 Muhammad Armaghan Khan <192741201+armaghanworks@users.noreply.github.com> Armaghan <armaghanworks>
-
 Mohammad Roman <192675509+romio7619@users.noreply.github.com> Mohammad Roman <romio7619>
-"@ | Set-Content -Encoding utf8 .mailmap
