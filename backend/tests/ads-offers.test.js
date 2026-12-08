@@ -134,7 +134,7 @@ describe('ads, lifecycle and offers', () => {
     expect(list.body.length).toBeGreaterThan(0);
   });
 
-  test('TC33 admin can list and remove any user ad', async () => {
+  test('TC107 admin can list and remove any user ad', async () => {
     const targetId = await t.liveAd(seller, admin, t.carForm({ title: 'Admin managed car' }));
     const live = await t.api.get('/api/admin/ads').query({ status: 'ACTIVE' }).set(admin.auth).expect(200);
     expect(live.body.some((v) => v.id === targetId)).toBe(true);
