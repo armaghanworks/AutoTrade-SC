@@ -68,6 +68,7 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 4 | 8 Dec 2026 | Docs: update bug log with additional test ID corrections and references | Muhammad Roman |  | [7903d16](https://github.com/armaghanworks/AutoTrade-SC/commit/7903d16) |
 | 4 | 9 Dec 2026 | Docs: update progress log and bug log with recent entries and corrections | Muhammad Roman |  | [b50aa84](https://github.com/armaghanworks/AutoTrade-SC/commit/b50aa84) |
 | 4 | 9 Dec 2026 | Feat: enhance SQL queries with detailed vehicle and listing information | Muhammad Roman | Updates database/03_queries.sql | [0d6a6d6](https://github.com/armaghanworks/AutoTrade-SC/commit/0d6a6d6) |
+| 4 | 9 Dec 2026 | fix: remove demo password display from demo accounts section | Muhammad Armaghan Khan | Update auth.js  | [bd77e36](https://github.com/armaghanworks/AutoTrade-SC/commit/bd77e36) |
 
 ## Commit count (from `git log`, all author names of one person added together)
 
