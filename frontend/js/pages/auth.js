@@ -15,7 +15,7 @@ const demoBox = () => !SHOW_DEMO_ACCOUNTS ? '' : `<div class="demo-box">
   <div class="demo-head">Demo accounts <span>Click one to fill the form</span></div>
   <div class="demo-list">${DEMO_ACCOUNTS.map((a) => `<button type="button" class="demo-acc" data-email="${esc(a.email)}">
     <span><strong>${esc(a.name)}</strong><small>${esc(a.email)}</small></span><em class="demo-tag ${a.ok ? 'ok' : 'warn'}">${esc(a.tag)}</em></button>`).join('')}</div>
-  <p class="demo-note">Password for all three: <code>${esc(DEMO_PASSWORD)}</code></p></div>`;
+  </p></div>`;
 
 const side = (title) => `<div class="auth-side on-dark"><h1>${title}</h1><ul>
   <li>${icon('shield', 22)}<span>Sellers pass a CNIC check before they can post or make offers.</span></li>
