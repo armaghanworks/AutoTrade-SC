@@ -1,6 +1,6 @@
--- AutoTrade schema for Oracle (10 related tables). Run as the AUTOTRADE user in SQL Developer
+-- AutoTrade schema for Oracle (14 related tables, including rentals, wishlist, rental chat and phone requests). Run as the AUTOTRADE user in SQL Developer
 -- (open this file and press F5, "Run Script"). Needs Oracle 12c or newer (identity columns).
--- It first drops any old AutoTrade tables, so running it again gives you a clean, empty database.
+-- WARNING: It drops existing AutoTrade tables and their data before recreating them. Use only for a fresh/reset demo database.
 -- All timestamps are stored in UTC.
 -- Identity ids start at 1000 so the demo rows in 02_insert_data.sql (ids below 1000) never clash with new rows made by the app.
 

@@ -86,12 +86,21 @@ ORDER BY unread DESC;
 SELECT name FROM Users
 WHERE user_id IN (SELECT owner_id FROM Vehicles GROUP BY owner_id HAVING COUNT(*) > 1);
 
--- 8. Table row counts
+-- 8. Row counts for all 14 project tables
 SELECT 'Users' AS tbl, COUNT(*) AS n FROM Users UNION ALL
+SELECT 'VerificationRequests', COUNT(*) FROM VerificationRequests UNION ALL
+SELECT 'Categories', COUNT(*) FROM Categories UNION ALL
+SELECT 'Locations', COUNT(*) FROM Locations UNION ALL
 SELECT 'Vehicles', COUNT(*) FROM Vehicles UNION ALL
 SELECT 'Listings', COUNT(*) FROM Listings UNION ALL
 SELECT 'Offers', COUNT(*) FROM Offers UNION ALL
-SELECT 'Notifications', COUNT(*) FROM Notifications;
+SELECT 'OfferEvents', COUNT(*) FROM OfferEvents UNION ALL
+SELECT 'Notifications', COUNT(*) FROM Notifications UNION ALL
+SELECT 'BuyerPreferences', COUNT(*) FROM BuyerPreferences UNION ALL
+SELECT 'Bookings', COUNT(*) FROM Bookings UNION ALL
+SELECT 'Wishlist', COUNT(*) FROM Wishlist UNION ALL
+SELECT 'BookingMessages', COUNT(*) FROM BookingMessages UNION ALL
+SELECT 'PhoneRequests', COUNT(*) FROM PhoneRequests;
 
 
 -- ---------------------------------------------------------------- Rentals and wishlist
