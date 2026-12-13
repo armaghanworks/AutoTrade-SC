@@ -22,7 +22,7 @@ Online vehicle classifieds are open notice boards: ads are often fake, duplicate
 - **AI recommendations.** The buyer sets budget, vehicle type, fuel average and city. The server builds a shortlist of live ads, asks Google Gemini to pick the best five, checks every returned id against the shortlist, and falls back to rule-based scoring if the AI fails.
 - **Negotiation.** Sellers set a hidden lowest price on every ad. A buyer offering less sees "Price is too low, not acceptable.". Sellers can answer an offer with a counter offer, the two can counter back and forth and chat, and either can accept (the seller accepts the buyer's price, the buyer accepts the seller's counter). See `docs/CHANGES_AFTER_A3.md`.
 - **Deactivate and activate.** A seller can hide a live ad (it leaves the listings and gets no new offers) and show it again later without a new approval; see the Inactive tab on My ads and `docs/CHANGES_AFTER_A3.md`.
-- **Place search and distance.** Sellers type an area, city or landmark and pick it from suggestions (OpenStreetMap, through the server); buyers can search near a typed place or their own location, filter by 5 to 100 km, and see "X km away" on every ad. See `docs/CHANGES_AFTER_A3.md`.
+- **Place search and distance.** Sellers type an area, city or landmark and pick it from suggestions (OpenStreetMap, through the server); buyers can search near a typed place or their own location, filter by 5 to 100 km, and see "X km away" on every ad. See `docs/CHANGES_FROM_PROPOSAL.md`.
 - **Extra protection.** Login and register are rate limited (10 per minute), uploaded photos are checked by their real file bytes (JPG, PNG or WebP), and cached recommendations are re-checked so a sold ad is never shown.
 - **Notifications.** The bell updates every 5 seconds (new offer, offer decision, ad approved or rejected, verification result).
 
@@ -34,10 +34,10 @@ Out of scope: fingerprint or NADRA verification, payments, a mobile app and favo
 |---|---|
 | Front end | HTML, CSS and JavaScript modules (no framework), responsive |
 | Back end | Node.js, Express, ES6 classes |
-| Database | **Oracle** (10 related tables, scripts for SQL Developer in `database/`), accessed with node-oracledb (Thin mode, no Oracle Client needed) |
+| Database | **Oracle** (14 related tables, scripts for SQL Developer in `database/`), accessed with node-oracledb (Thin mode, no Oracle Client needed) |
 | Security | bcrypt, JSON Web Tokens, keyed hashing (HMAC) for CNIC numbers, bind variables for all SQL |
 | AI | Google Gemini API (free tier), called only from the server |
-| Tests | Jest and Supertest (108 cases) |
+| Tests | Jest and Supertest (186 cases) |
 
 ## Architecture
 
