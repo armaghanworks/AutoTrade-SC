@@ -12,6 +12,7 @@ function buildRoutes(c, ctrl, upload) {
   const aiLimit = rateLimit({ max: 10 });
   const placeLimit = rateLimit({ max: 40 });
   const chatLimit = rateLimit({ max: 60 });
+  const bookLimit = process.env.NODE_ENV === 'test' ? (req, res, next) => next() : rateLimit({ max: 20 });
   // Slows down password guessing and mass sign-ups. Switched off while the Jest tests run.
   const authLimit = process.env.NODE_ENV === 'test' ? (req, res, next) => next() : rateLimit({ max: 10 });
 
@@ -23,6 +24,7 @@ function buildRoutes(c, ctrl, upload) {
   r.get('/places', placeLimit, ctrl.lookup.places);
   r.get('/stats', ctrl.lookup.stats);
   r.get('/vehicles', ctrl.vehicles.list);
+  r.get('/vehicles/:id/availability', ctrl.bookings.availability); // booked days of a rental: dates only, visible to everyone
 
   // logged-in user
   r.get('/auth/me', needLogin, ctrl.auth.me);
@@ -47,6 +49,30 @@ function buildRoutes(c, ctrl, upload) {
   r.get('/offers/:id/thread', needLogin, ctrl.offers.thread);
   r.post('/offers/:id/counter', needLogin, chatLimit, ctrl.offers.counter);
   r.post('/offers/:id/messages', needLogin, chatLimit, ctrl.offers.message);
+
+  // rentals
+  r.post('/vehicles/:id/bookings', needLogin, requireVerified, bookLimit, ctrl.bookings.create);
+  r.get('/vehicles/:id/bookings', needLogin, ctrl.bookings.forVehicle);
+  r.get('/bookings/mine', needLogin, ctrl.bookings.mine);
+  r.patch('/bookings/:id/accept', needLogin, ctrl.bookings.accept);
+  r.patch('/bookings/:id/decline', needLogin, ctrl.bookings.decline);
+  r.patch('/bookings/:id/payment', needLogin, ctrl.bookings.payment);
+  r.patch('/bookings/:id/handover', needLogin, ctrl.bookings.handover);
+  r.patch('/bookings/:id/return', needLogin, ctrl.bookings.returned);
+  r.patch('/bookings/:id/cancel', needLogin, ctrl.bookings.cancel);
+  r.get('/bookings/:id/messages', needLogin, ctrl.bookings.messages);
+  r.post('/bookings/:id/messages', needLogin, chatLimit, ctrl.bookings.sendMessage);
+
+  // phone numbers are private: a buyer asks (only with a live offer or booking), the owner allows or declines
+  r.post('/vehicles/:id/phone-request', needLogin, chatLimit, ctrl.phone.request);
+  r.patch('/phone-requests/:id', needLogin, ctrl.phone.respond);
+
+  // private wishlist (only the logged-in person's own rows are ever read)
+  r.get('/wishlist', needLogin, ctrl.wishlist.list);
+  r.post('/wishlist', needLogin, ctrl.wishlist.save);
+  r.get('/wishlist/:vehicleId', needLogin, ctrl.wishlist.get);
+  r.put('/wishlist/:vehicleId', needLogin, ctrl.wishlist.update);
+  r.delete('/wishlist/:vehicleId', needLogin, ctrl.wishlist.remove);
 
   r.post('/verification', needLogin, upload.cnicPhoto, ctrl.verification.submit);
   r.get('/verification/mine', needLogin, ctrl.verification.mine);

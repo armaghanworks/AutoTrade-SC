@@ -3,7 +3,7 @@
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
 
 function buildControllers(c) {
-  const { authService, verificationService, listingService, offerService, recommendationService, notificationService, lookupRepo, locationService } = c;
+  const { authService, verificationService, listingService, offerService, bookingService, wishlistService, phoneService, recommendationService, notificationService, lookupRepo, locationService } = c;
 
   return {
     auth: {
@@ -43,6 +43,31 @@ function buildControllers(c) {
       thread: wrap(async (req, res) => res.json(await offerService.thread(req.user, req.params.id))),
       counter: wrap(async (req, res) => res.json(await offerService.counter(req.user, req.params.id, req.body.amount, req.body.message))),
       message: wrap(async (req, res) => res.status(201).json(await offerService.message(req.user, req.params.id, req.body.text))),
+    },
+    bookings: {
+      availability: wrap(async (req, res) => res.json(await bookingService.availability(req.params.id))),
+      create: wrap(async (req, res) => res.status(201).json(await bookingService.request(req.user, req.params.id, req.body || {}))),
+      forVehicle: wrap(async (req, res) => res.json(await bookingService.listForVehicle(req.user, req.params.id))),
+      mine: wrap(async (req, res) => res.json(await bookingService.listMine(req.user))),
+      accept: wrap(async (req, res) => res.json(await bookingService.accept(req.user, req.params.id, req.body || {}))),
+      decline: wrap(async (req, res) => res.json(await bookingService.decline(req.user, req.params.id, req.body || {}))),
+      payment: wrap(async (req, res) => res.json(await bookingService.recordPayment(req.user, req.params.id, req.body || {}))),
+      handover: wrap(async (req, res) => res.json(await bookingService.handOver(req.user, req.params.id))),
+      returned: wrap(async (req, res) => res.json(await bookingService.markReturned(req.user, req.params.id))),
+      cancel: wrap(async (req, res) => res.json(await bookingService.cancel(req.user, req.params.id))),
+      messages: wrap(async (req, res) => res.json(await bookingService.messages(req.user, req.params.id))),
+      sendMessage: wrap(async (req, res) => res.status(201).json(await bookingService.sendMessage(req.user, req.params.id, req.body?.text))),
+    },
+    phone: {
+      request: wrap(async (req, res) => res.status(201).json(await phoneService.request(req.user, req.params.id, req.body || {}))),
+      respond: wrap(async (req, res) => res.json(await phoneService.respond(req.user, req.params.id, req.body?.allow))),
+    },
+    wishlist: {
+      list: wrap(async (req, res) => res.json(await wishlistService.list(req.user))),
+      get: wrap(async (req, res) => res.json(await wishlistService.get(req.user, req.params.vehicleId))),
+      save: wrap(async (req, res) => res.status(201).json(await wishlistService.save(req.user, req.body?.vehicleId, req.body?.note))),
+      update: wrap(async (req, res) => res.json(await wishlistService.updateNote(req.user, req.params.vehicleId, req.body?.note))),
+      remove: wrap(async (req, res) => res.json(await wishlistService.remove(req.user, req.params.vehicleId))),
     },
     verification: {
       submit: wrap(async (req, res) => res.status(201).json(await verificationService.submit(req.user, req.body.cnic, req.file))),

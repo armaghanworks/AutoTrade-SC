@@ -21,6 +21,10 @@ class OfferRepository extends BaseRepository {
       FROM OfferEvents e JOIN Users u ON u.user_id = e.sender_id WHERE e.offer_id = :p_offer ORDER BY e.event_id`, { p_offer: offerId }));
   }
 
+  // Does this buyer have an open or accepted offer on the vehicle? (needed before they may ask for a phone number)
+  hasLiveByBuyer(vehicleId, buyerId) {
+    return this._exec(async () => (await this.db.queryOne("SELECT COUNT(*) AS n FROM Offers WHERE vehicle_id = :p_vid AND buyer_id = :p_buyer AND status IN ('OPEN', 'ACCEPTED')", { p_vid: vehicleId, p_buyer: buyerId })).n > 0);
+  }
   findById(id) { return this._exec(() => this.db.queryOne('SELECT * FROM Offers WHERE offer_id = :p_id', { p_id: id })); }
 
   // The buyer's older open offers on this ad become REPLACED (BR-7).

@@ -12,7 +12,8 @@ const TOO_LOW = 'Price is too low, not acceptable.';
 class OfferService {
   #tooLow = new Map(); // "buyerId:vehicleId" -> times of recent too-low tries (stops guessing the hidden price)
 
-  constructor({ offerRepo, vehicleRepo, notificationService, now = () => Date.now() }) {
+  constructor({ offerRepo, vehicleRepo, notificationService, phoneService, now = () => Date.now() }) {
+    this.phone = phoneService; // who may see whose phone number
     this.offers = offerRepo;
     this.vehicles = vehicleRepo;
     this.notifications = notificationService;
@@ -42,6 +43,7 @@ class OfferService {
     const row = await this.vehicles.findRowById(v.id(vehicleId, 'Vehicle id'));
     if (!row) throw new NotFoundError('Vehicle not found.');
     if (row.owner_id === user.id) throw new ForbiddenError('You cannot make an offer on your own ad.'); // BR-6
+    if (row.listing_type === 'RENT') throw new ConflictError('This vehicle is for rent. Send a booking request instead of an offer.');
     if (row.listing_status !== 'ACTIVE') throw new ConflictError('This vehicle is no longer available.'); // BR-4
     const amount = v.number(amountInput, 'Offer amount', { gt: 0, max: 1e10 });
     const message = this.#cleanMessage(messageInput);
@@ -68,9 +70,11 @@ class OfferService {
     const row = await this.vehicles.findRowById(v.id(vehicleId, 'Vehicle id'));
     if (!row) throw new NotFoundError('Vehicle not found.');
     if (row.owner_id !== user.id) throw new ForbiddenError('Only the owner can see offers on this ad.');
+    const asked = await this.phone.byBuyerForVehicle(row.vehicle_id); // phone requests on this ad, by buyer
     return (await this.offers.listByVehicle(row.vehicle_id)).map((o) => ({
       id: o.offer_id, buyerName: o.buyer_name, buyerVerified: o.buyer_status === 'VERIFIED',
       amount: o.amount, status: o.status, turn: o.turn, createdAt: o.created_at,
+      phoneStatus: (asked.get(o.buyer_id) || {}).status || 'NONE', // lets the seller see "asked for your number" in the list
     }));
   }
 
@@ -103,6 +107,8 @@ class OfferService {
         ...(role === 'seller' ? { lowestPrice: vehicle.lowest_price } : {}), // only the seller sees the hidden price
       },
       events: events.map((e) => ({ id: e.event_id, kind: e.kind, amount: e.amount, message: e.message, at: e.created_at, mine: e.sender_id === user.id, senderName: e.sender_name })),
+      // who may see whose phone number: the number is only in here if the seller allowed it
+      contact: await this.phone.contactFor(user, { vehicleId: vehicle.vehicle_id, ownerId: vehicle.owner_id, ownerPhone: vehicle.seller_phone }, offer.buyerId, ['OPEN', 'ACCEPTED'].includes(offer.status)),
     };
   }
 

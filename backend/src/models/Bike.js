@@ -17,9 +17,9 @@ class Bike extends Vehicle {
     }
   }
   // 0.3% of price, at least Rs 300.
-  calculateListingFee() { return Math.max(300, Math.round(this.price * 0.003)); }
+  calculateListingFee() { return Math.max(300, Math.round(this.feeBasis * 0.003)); }
   // Bike averages differ less, so partial fuel credit only goes down to 90% of the wanted average.
-  matchScore(prefs) { return this._score(prefs, 0.9); }
+  matchScore(prefs, ctx) { return this._score(prefs, 0.9, ctx); }
 
   toRow() { return { ...super.toRow(), body_type: null, seats: null, engine_cc: this.#engineCC }; }
 }

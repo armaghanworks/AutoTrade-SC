@@ -20,9 +20,9 @@ class Car extends Vehicle {
     if (!Number.isInteger(this.#seats) || this.#seats < 2 || this.#seats > 9) throw new ValidationError('Seats must be between 2 and 9.', 'seats');
   }
   // Informational fee shown to the seller (nothing is charged): 0.5% of price, at least Rs 1,000.
-  calculateListingFee() { return Math.max(1000, Math.round(this.price * 0.005)); }
+  calculateListingFee() { return Math.max(1000, Math.round(this.feeBasis * 0.005)); }
   // Cars give partial fuel credit down to 80% of the wanted average.
-  matchScore(prefs) { return this._score(prefs, 0.8); }
+  matchScore(prefs, ctx) { return this._score(prefs, 0.8, ctx); }
 
   toRow() { return { ...super.toRow(), body_type: this.#bodyType, seats: this.#seats, engine_cc: null }; }
 }

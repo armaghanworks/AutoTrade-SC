@@ -32,9 +32,10 @@ class User {
 class RegularUser extends User {
   get role() { return 'user'; }
   getPermissions() {
-    const base = ['browse', 'set_preferences', 'view_recommendations', 'submit_verification', 'read_notifications'];
-    // Posting ads and sending offers needs a verified account (BR-10).
-    return this.isVerified() ? [...base, 'post_ad', 'manage_own_ads', 'make_offer', 'respond_offer'] : base;
+    // The private wishlist is open to everyone who is logged in as a normal user.
+    const base = ['browse', 'set_preferences', 'view_recommendations', 'submit_verification', 'read_notifications', 'use_wishlist'];
+    // Posting ads, sending offers and booking rentals needs a verified account (BR-10).
+    return this.isVerified() ? [...base, 'post_ad', 'manage_own_ads', 'make_offer', 'respond_offer', 'request_booking'] : base;
   }
 }
 

@@ -52,6 +52,6 @@ async function makeApp(overrides = {}) {
     return res.body.id;
   }
 
-  return { api, container, newUser, newAdmin, carForm, postAd, liveAd, PNG };
+  return { api, app, container, newUser, newAdmin, carForm, postAd, liveAd, PNG };
 }
 module.exports = { makeApp, PNG };

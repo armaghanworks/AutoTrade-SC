@@ -14,6 +14,7 @@ class VehicleFactory {
     const data = {
       id: row.vehicle_id, ownerId: row.owner_id, categoryId: row.category_id, locationId: row.location_id,
       title: row.title, brand: row.brand, model: row.model_name, year: row.model_year, price: row.price, lowestPrice: row.lowest_price,
+      listingType: row.listing_type || 'SALE', rentPricePerDay: row.rent_price_per_day, rentMinDays: row.rent_min_days, rentMaxDays: row.rent_max_days,
       fuelAverage: row.fuel_average, kilometers: row.kilometers, fuelType: row.fuel_type,
       description: row.description, photoUrl: row.photo_url,
       bodyType: row.body_type, seats: row.seats, engineCC: row.engine_cc,

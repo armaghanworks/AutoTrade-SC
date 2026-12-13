@@ -18,6 +18,7 @@ function load(overrides = {}) {
     geminiKey: env.GEMINI_API_KEY || '',
     geminiModel: env.GEMINI_MODEL || 'gemini-flash-latest',
     placesUserAgent: env.PLACES_USER_AGENT || 'AutoTrade-SC/1.0 (university project)',
+    rentalTimezone: env.RENTAL_TIMEZONE || 'Asia/Karachi', // "today" for rentals
     adminEmail: env.ADMIN_EMAIL || '',
     adminPassword: env.ADMIN_PASSWORD || '',
     frontendDir: path.join(__dirname, '..', '..', '..', 'frontend'),
