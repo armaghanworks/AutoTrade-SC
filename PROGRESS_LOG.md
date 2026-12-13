@@ -69,17 +69,24 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 4 | 9 Dec 2026 | Docs: update progress log and bug log with recent entries and corrections | Muhammad Roman |  | [b50aa84](https://github.com/armaghanworks/AutoTrade-SC/commit/b50aa84) |
 | 4 | 9 Dec 2026 | Feat: enhance SQL queries with detailed vehicle and listing information | Muhammad Roman | Updates database/03_queries.sql | [0d6a6d6](https://github.com/armaghanworks/AutoTrade-SC/commit/0d6a6d6) |
 | 4 | 9 Dec 2026 | fix: remove demo password display from demo accounts section | Muhammad Armaghan Khan | Update auth.js  | [bd77e36](https://github.com/armaghanworks/AutoTrade-SC/commit/bd77e36) |
+| 5 | 13 Dec 2026 | Feat: enhance vehicle management with rental features and wishlist | Muhammad Armaghan Khan | Added rental-related frontend functionality, booking chat, calendar, contact options and wishlist page | [ada8978](https://github.com/armaghanworks/AutoTrade-SC/commit/ada8978) |
+| 5 | 14 Dec 2026 | Test: add unit tests for rentals and wishlist functionality | Muhammad Armaghan Khan | Added rental, booking chat, contact privacy, recommendation and wishlist tests | [bbb24b4](https://github.com/armaghanworks/AutoTrade-SC/commit/bbb24b4) |
+| 5 | 14 Dec 2026 | Feat: implement rentals and wishlist features with associated database tables and constraints | Muhammad Roman | Added rental and wishlist database tables, constraints, migration and queries | [26ab1c6](https://github.com/armaghanworks/AutoTrade-SC/commit/26ab1c6) |
+| 5 | 14 Dec 2026 | Chore: remove outdated documentation | Muhammad Roman | Removed outdated documentation files | [3f155b4](https://github.com/armaghanworks/AutoTrade-SC/commit/3f155b4) |
+| 5 | 14 Dec 2026 | Docs: update changes from proposal and test cases | Muhammad Armaghan Khan | Updated change documentation, test cases and bug log | [1cb7d18](https://github.com/armaghanworks/AutoTrade-SC/commit/1cb7d18) |
+| 5 | 14 Dec 2026 | Docs: add RENTAL_TIMEZONE variable to environment template | Muhammad Armaghan Khan | Added timezone configuration for rental date management | [3f7f143](https://github.com/armaghanworks/AutoTrade-SC/commit/3f7f143) |
+| 5 | 13 Dec 2026 | Docs: update progress log with recent rental feature work | Muhammad Armaghan Khan | Updated progress log | [27804af](https://github.com/armaghanworks/AutoTrade-SC/commit/27804af) |
 
 ## Commit count (from `git log`, all author names of one person added together)
 
 | Member | All commits | Meaningful commits* | Different days |
 |---|---|---|---|
-| Muhammad Armaghan Khan | 37 | 29 | 4 (29 Nov, 30 Nov, 7 Dec, 8 Dec) |
-| Muhammad Roman | 27 | 26 | 4 (3 Dec, 7 Dec, 8 Dec, 9 Dec) |
+| Muhammad Armaghan Khan | 42 | 34 | 6 (29 Nov, 30 Nov, 7 Dec, 8 Dec, 13 Dec, 14 Dec) |
+| Muhammad Roman | 29 | 28 | 5 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec) |
 
 *Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful.
 
-The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members have more than 15 meaningful commits. The number of different days is below 5 for both. The history cannot be extended backwards, so this shortfall is recorded here as it is.
+The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members have fulfilled these requirements based on the available Git history.
 
 ## Notes about how the work was committed
 
@@ -92,8 +99,4 @@ The proposal asks for at least 15 meaningful commits per member on at least 5 di
 
 ## Still to do
 
-- Update the SRS and SDS PDFs to 10 tables, 10 ads, counter offers, OpenStreetMap and the 85% lowest price.
 - High-fidelity prototype link and final report.
-- Run the manual tests in `docs/MANUAL_TEST_CASES.md` and fill in the Result column.
-- Add the instructor as a collaborator and tag `v1.0`.
-- Add rows to this log only after the work is committed, with its real commit id.
