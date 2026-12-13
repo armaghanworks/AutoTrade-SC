@@ -152,10 +152,42 @@ INSERT INTO Notifications (user_id, notif_type, message, target_link) VALUES (2,
 INSERT INTO Notifications (user_id, notif_type, message, target_link) VALUES (2, 'OFFER_RECEIVED', 'Muhammad Armaghan Khan offered Rs 3,955,000 for Honda City Aspire 2020.', '#/my-ads');
 INSERT INTO Notifications (user_id, notif_type, message, target_link) VALUES (1, 'OFFER_RECEIVED', 'Muhammad Roman offered Rs 4,325,000 for Honda Civic Oriel 2017.', '#/my-ads');
 
+
+-- ---------------------------------------------------------------- Rentals (demo)
+INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, listing_type, rent_price_per_day, rent_min_days, rent_max_days, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
+  VALUES (19, 2, 1, 11, 'Suzuki Cultus VXL 2019 (for rent)', 'Suzuki', 'Cultus VXL', 2019, 'RENT', 6000, 1, 14, 16, 52000, 'Petrol', 'Hatchback', 4, NULL, 'Clean and economical, ideal for city trips. CNIC and driving licence required at pickup.', NULL);
+INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, listing_type, rent_price_per_day, rent_min_days, rent_max_days, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
+  VALUES (20, 2, 1, 13, 'Toyota Corolla GLi 2017 (for rent)', 'Toyota', 'Corolla GLi', 2017, 'RENT', 9500, 2, 21, 12, 88000, 'Petrol', 'Sedan', 5, NULL, 'Comfortable for family trips and weddings. Fuel is on the renter.', NULL);
+INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, listing_type, rent_price_per_day, rent_min_days, rent_max_days, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
+  VALUES (21, 1, 1, 11, 'Honda Civic Oriel 2018 (for rent)', 'Honda', 'Civic Oriel', 2018, 'RENT', 12000, 1, 10, 13, 64000, 'Petrol', 'Sedan', 5, NULL, 'Sunroof, leather seats, well maintained. Pickup in the city centre.', NULL);
+INSERT INTO Vehicles (vehicle_id, owner_id, category_id, location_id, title, brand, model_name, model_year, listing_type, rent_price_per_day, rent_min_days, rent_max_days, fuel_average, kilometers, fuel_type, body_type, seats, engine_cc, description, photo_url)
+  VALUES (22, 1, 2, 12, 'Honda CG 125 2021 (for rent)', 'Honda', 'CG 125', 2021, 'RENT', 1500, 1, 30, 45, 21000, 'Petrol', NULL, NULL, 125, 'Reliable daily bike. Helmet included.', NULL);
+INSERT INTO Listings (listing_id, vehicle_id, status, post_date) VALUES (19, 19, 'ACTIVE', SYS_EXTRACT_UTC(SYSTIMESTAMP) - INTERVAL '3' DAY);
+INSERT INTO Listings (listing_id, vehicle_id, status, post_date) VALUES (20, 20, 'ACTIVE', SYS_EXTRACT_UTC(SYSTIMESTAMP) - INTERVAL '4' DAY);
+INSERT INTO Listings (listing_id, vehicle_id, status, post_date) VALUES (21, 21, 'ACTIVE', SYS_EXTRACT_UTC(SYSTIMESTAMP) - INTERVAL '5' DAY);
+INSERT INTO Listings (listing_id, vehicle_id, status, post_date) VALUES (22, 22, 'ACTIVE', SYS_EXTRACT_UTC(SYSTIMESTAMP) - INTERVAL '6' DAY);
+-- A confirmed booking in a few days (shows as booked on the ad, payment not recorded yet)
+INSERT INTO Bookings (vehicle_id, renter_id, start_date, end_date, days, daily_rate, total_price, status, renter_note, owner_note, pickup_time, payment_status, payment_method, paid_at, handed_over_at, cancelled_by)
+  VALUES (19, 1, TO_CHAR(TRUNC(SYSDATE) + (3), 'YYYY-MM-DD'), TO_CHAR(TRUNC(SYSDATE) + (5), 'YYYY-MM-DD'), 3, 6000, 18000, 'CONFIRMED', 'Need it for a family trip to Murree.', 'Meet at the F-10 Markaz parking.', '10:00', 'UNPAID', NULL, NULL, NULL, NULL);
+-- A rental that is out right now: payment recorded, vehicle handed over (shows as Booked on the ad)
+INSERT INTO Bookings (vehicle_id, renter_id, start_date, end_date, days, daily_rate, total_price, status, renter_note, owner_note, pickup_time, payment_status, payment_method, paid_at, handed_over_at, cancelled_by)
+  VALUES (20, 1, TO_CHAR(TRUNC(SYSDATE) + (-1), 'YYYY-MM-DD'), TO_CHAR(TRUNC(SYSDATE) + (1), 'YYYY-MM-DD'), 3, 9500, 28500, 'ACTIVE', NULL, 'Bring your CNIC and licence.', '09:30', 'PAID', 'CASH', SYS_EXTRACT_UTC(SYSTIMESTAMP) - INTERVAL '2' DAY, SYS_EXTRACT_UTC(SYSTIMESTAMP) - INTERVAL '1' DAY, NULL);
+-- A new request waiting for the owner (log in as armaghan@autotrade.pk and open My ads)
+INSERT INTO Bookings (vehicle_id, renter_id, start_date, end_date, days, daily_rate, total_price, status, renter_note, owner_note, pickup_time, payment_status, payment_method, paid_at, handed_over_at, cancelled_by)
+  VALUES (21, 2, TO_CHAR(TRUNC(SYSDATE) + (5), 'YYYY-MM-DD'), TO_CHAR(TRUNC(SYSDATE) + (6), 'YYYY-MM-DD'), 2, 12000, 24000, 'REQUESTED', 'Weekend trip, will drive carefully.', NULL, NULL, 'UNPAID', NULL, NULL, NULL, NULL);
+INSERT INTO Notifications (user_id, notif_type, message, target_link) VALUES (1, 'BOOKING_REQUESTED', 'Muhammad Roman wants to rent Honda Civic Oriel 2018 (for rent) for 2 days (Rs 24,000).', '#/my-ads');
+-- A private wishlist note (only Roman can see it; Armaghan, the seller, never does)
+INSERT INTO Wishlist (user_id, vehicle_id, note) VALUES (2, 1, '1st priority to check. I will call him on Friday and ask about the service history.');
+
+-- Rental chat and a phone-number request on the waiting booking (log in as armaghan@autotrade.pk, My ads > Bookings)
+INSERT INTO BookingMessages (booking_id, sender_id, body)
+  VALUES ((SELECT booking_id FROM Bookings WHERE vehicle_id = 21 AND renter_id = 2), 2, 'Hello! Can I collect the car at 9am on the first day?');
+INSERT INTO PhoneRequests (vehicle_id, requester_id, status, share_mine) VALUES (21, 2, 'PENDING', 1);
+
 -- A saved preference so the For you page has something to work with
 INSERT INTO BuyerPreferences (user_id, max_budget, category_id, min_fuel_avg, location_id) VALUES (2, 5000000, 1, 12, 1);
 
 COMMIT;
 
 -- Quick check: row counts
-SELECT 'Users' AS tbl, COUNT(*) AS n FROM Users UNION ALL SELECT 'Vehicles', COUNT(*) FROM Vehicles UNION ALL SELECT 'Listings', COUNT(*) FROM Listings UNION ALL SELECT 'Offers', COUNT(*) FROM Offers UNION ALL SELECT 'OfferEvents', COUNT(*) FROM OfferEvents;
+SELECT 'Users' AS tbl, COUNT(*) AS n FROM Users UNION ALL SELECT 'Vehicles', COUNT(*) FROM Vehicles UNION ALL SELECT 'Listings', COUNT(*) FROM Listings UNION ALL SELECT 'Offers', COUNT(*) FROM Offers UNION ALL SELECT 'OfferEvents', COUNT(*) FROM OfferEvents UNION ALL SELECT 'Bookings', COUNT(*) FROM Bookings UNION ALL SELECT 'Wishlist', COUNT(*) FROM Wishlist UNION ALL SELECT 'BookingMessages', COUNT(*) FROM BookingMessages UNION ALL SELECT 'PhoneRequests', COUNT(*) FROM PhoneRequests;

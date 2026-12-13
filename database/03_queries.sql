@@ -93,3 +93,25 @@ SELECT 'Listings', COUNT(*) FROM Listings UNION ALL
 SELECT 'Offers', COUNT(*) FROM Offers UNION ALL
 SELECT 'Notifications', COUNT(*) FROM Notifications;
 
+
+-- ---------------------------------------------------------------- Rentals and wishlist
+-- Rental ads and their price per day
+SELECT v.vehicle_id, v.title, v.rent_price_per_day, v.rent_min_days, v.rent_max_days, li.status
+FROM Vehicles v JOIN Listings li ON li.vehicle_id = v.vehicle_id WHERE v.listing_type = 'RENT';
+
+-- Bookings with who rents what, and the payment state
+SELECT b.booking_id, v.title, ru.name AS renter, b.start_date, b.end_date, b.days, b.total_price, b.status, b.payment_status
+FROM Bookings b JOIN Vehicles v ON v.vehicle_id = b.vehicle_id JOIN Users ru ON ru.user_id = b.renter_id ORDER BY b.start_date;
+
+-- Is vehicle 19 free from :start to :end ?  (0 rows = free; two ranges overlap when start1 <= end2 AND end1 >= start2)
+SELECT booking_id, start_date, end_date FROM Bookings
+WHERE vehicle_id = 19 AND status IN ('CONFIRMED', 'ACTIVE') AND start_date <= '2026-12-31' AND end_date >= '2026-12-20';
+
+-- Private wishlist of each user (never shown to sellers)
+SELECT u.name, v.title, w.note FROM Wishlist w JOIN Users u ON u.user_id = w.user_id JOIN Vehicles v ON v.vehicle_id = w.vehicle_id;
+
+-- Phone-number requests (the number itself is never stored here; the owner decides per buyer)
+SELECT v.title, u.name AS asked_by, pr.status, pr.share_mine FROM PhoneRequests pr JOIN Vehicles v ON v.vehicle_id = pr.vehicle_id JOIN Users u ON u.user_id = pr.requester_id;
+
+-- Rental chat messages of one booking
+SELECT m.message_id, u.name, m.body, m.created_at FROM BookingMessages m JOIN Users u ON u.user_id = m.sender_id ORDER BY m.message_id;
