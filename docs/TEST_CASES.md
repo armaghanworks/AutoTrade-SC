@@ -1,6 +1,24 @@
 # Automated test cases
 
-Run with `cd backend && npm test`. **All 108 cases passed on the last full run (9 suites, 108 of 108, 8 Dec 2026)**; re-run on your own machine before you submit and change a row if it fails. IDs match the requirement numbers in the SRS where one is named. TC54 to TC62 check the Oracle driver with a fake `oracledb`; the rest use an in-memory test database and a fake AI client. The real Oracle database and the real Gemini service are tested by hand (see the README).
+Run with `cd backend && npm test`. **All 186 cases passed on the last full run (15 suites, 186 of 186, 13 Dec 2026)**; re-run on your own machine before you submit and change a row if it fails. IDs match the requirement numbers in the SRS where one is named; the requirements added after the proposal (FR-RENT, FR-BOOK, FR-CHAT, FR-PRIV, FR-WISH, FR-REC-7 and FR-REC-8, BR-R1 to BR-R4) are listed in `CHANGES_FROM_PROPOSAL.md`. TC54 to TC62 check the Oracle driver with a fake `oracledb`; the rest use an in-memory test database and a fake AI client. The real Oracle database and the real Gemini service are tested by hand (see the README).
+
+| Group | Test file | Cases |
+|---|---|---|
+| Accounts and errors | `auth.test.js` | TC01 to TC09 |
+| CNIC verification | `verification.test.js` | TC10 to TC16 (with TC10b) |
+| Ads, offers, search, admin removal | `ads-offers.test.js` | TC17 to TC32, TC107 |
+| AI recommendations (buying) | `recommendation.test.js` | TC33 to TC42 |
+| Classes and helpers | `units.test.js` | TC43 to TC53 |
+| Oracle driver (fake `oracledb`) | `oracle-driver.test.js` | TC54 to TC62 |
+| Places and distance | `places.test.js` | TC63 to TC77 |
+| Deactivate and activate | `inactive.test.js` | TC78 to TC86, TC104 to TC106 |
+| Negotiation and hidden lowest price | `negotiation.test.js` | TC87 to TC103 |
+| Rentals and bookings | `rentals.test.js` | TC108 to TC140 |
+| Private wishlist | `wishlist.test.js` | TC141 to TC149 |
+| AI assistant suggests rentals | `recommendation-rent.test.js` | TC150 to TC161 |
+| Private phone numbers | `contact.test.js` | TC162 to TC172 |
+| Rental chat | `booking-chat.test.js` | TC173 to TC179 |
+| Rental helpers (dates, availability, phone rule) | `units-rental.test.js` | TC180 to TC185 |
 
 | ID | Case and expected result | Result |
 |---|---|---|
@@ -112,5 +130,81 @@ Run with `cd backend && npm test`. **All 108 cases passed on the last full run (
 | TC105 | an admin can delete any user ad, other users cannot (BR-3) | Pass |
 | TC106 | an admin-deactivated ad needs a reactivation request and admin approval (FR-AD-8) | Pass |
 | TC107 | an admin can list and remove any user ad (BR-3) | Pass |
-
-Note: in `backend/tests/ads-offers.test.js` the test `TC33 admin can list and remove any user ad` shares its ID with the preferences test. Rename it to `TC107` so every ID is unique.
+| TC108 | a rental needs a rent per day, not a sale price, and has no hidden lowest price (FR-RENT-1) | Pass |
+| TC109 | bad rental values are refused with a clear message (FR-RENT-1) | Pass |
+| TC110 | min and max days default to 1 and 30 when left empty (FR-RENT-1) | Pass |
+| TC111 | a sale ad still needs its price, and ignores any rent fields (FR-RENT-1) | Pass |
+| TC112 | a rental cannot be bought: no offers, no mark-as-sold, no switching type (FR-RENT-2) | Pass |
+| TC113 | a rental can be edited (rate, days) and keeps its type (FR-RENT-2) | Pass |
+| TC114 | listingType filters sale and rent apart, and the default shows both (FR-RENT-3) | Pass |
+| TC115 | for rentals the price filter and sort mean "per day" (FR-RENT-3) | Pass |
+| TC116 | rentals are never recommended as purchases (FR-REC-7) | Pass |
+| TC117 | the total is rate x days, worked out by the server (FR-BOOK-1) | Pass |
+| TC118 | impossible dates and day counts are refused (FR-BOOK-1) | Pass |
+| TC119 | who may not book: own ad, unverified user, sale ad, hidden ad, visitor (FR-BOOK-1) | Pass |
+| TC120 | the same person cannot send overlapping requests, and has a limit of waiting requests (BR-R3) | Pass |
+| TC121 | a request does not block the days; owner confirms and the days become public "booked" days (FR-BOOK-2, FR-RENT-4) | Pass |
+| TC122 | the vehicle list and ad page carry the booked days for everyone (FR-RENT-4) | Pass |
+| TC123 | new requests on booked days are refused, the day after is fine (BR-R1) | Pass |
+| TC124 | handover needs payment first, and not before the start date (FR-BOOK-3) | Pass |
+| TC125 | on the day: hand over, then the vehicle shows as booked now until it is returned (FR-BOOK-4) | Pass |
+| TC126 | returning early frees the remaining days at once (FR-BOOK-4) | Pass |
+| TC127 | confirming one request declines the others for those days and tells them (FR-BOOK-2) | Pass |
+| TC128 | owner can decline with a reason; the renter is told (FR-BOOK-2) | Pass |
+| TC129 | confirming needs an active ad and a valid pickup time (FR-BOOK-2) | Pass |
+| TC130 | renter can cancel before paying; once payment is recorded only the owner can cancel and it is marked for refund (FR-BOOK-5) | Pass |
+| TC131 | strangers cannot see or act on someone else\'s booking (FR-BOOK-5) | Pass |
+| TC132 | a vehicle that is not returned on time stays booked (overdue) and cannot be double-booked (FR-BOOK-4) | Pass |
+| TC133 | handover is refused while the previous renter still has the vehicle (FR-BOOK-4) | Pass |
+| TC134 | a request nobody answered expires when its start date passes (FR-BOOK-6) | Pass |
+| TC135 | a confirmed booking never picked up expires; a paid one is marked for refund and the owner is told (FR-BOOK-6) | Pass |
+| TC136 | the owner cannot hide or delete an ad with confirmed bookings; waiting requests are closed politely (FR-BOOK-7) | Pass |
+| TC137 | an admin can always take an ad down: confirmed bookings are cancelled, paid ones marked for refund, everyone told (FR-BOOK-7) | Pass |
+| TC138 | a completed rental does not stop the owner from hiding the ad (FR-BOOK-7) | Pass |
+| TC139 | availableFrom / availableTo keeps only rentals that are free on every one of those days (FR-RENT-3) | Pass |
+| TC140 | bad date filters are refused (FR-RENT-3) | Pass |
+| TC141 | save a vehicle with a note, read it back, edit and clear the note (FR-WISH-1) | Pass |
+| TC142 | saving again is harmless: it keeps the note unless a new one is given (FR-WISH-1) | Pass |
+| TC143 | the note is private: the seller never sees it anywhere, and other buyers have their own list (FR-WISH-2) | Pass |
+| TC144 | the list shows newest first, with rent / sale details and availability (FR-WISH-1) | Pass |
+| TC145 | who may not save: visitor, admin, the seller of the ad, hidden / unknown ads (FR-WISH-1) | Pass |
+| TC146 | notes are limited to 500 characters and stay plain text (FR-WISH-1) | Pass |
+| TC147 | removing is idempotent (FR-WISH-1) | Pass |
+| TC148 | a full wishlist says so clearly, but saved ones can still be edited (FR-WISH-1) | Pass |
+| TC149 | when an ad is sold or hidden the entry stays with its note, marked unavailable; deleting the ad removes the entry (FR-WISH-3) | Pass |
+| TC150 | the renter goal needs a daily budget; bad values and bad dates are refused (FR-REC-8) | Pass |
+| TC151 | saving keeps the other budget: buy and rent settings do not overwrite each other (FR-REC-8) | Pass |
+| TC152 | a renter with no purchase budget cannot switch the assistant to buying without one (FR-REC-8) | Pass |
+| TC153 | renting: only live rentals within the daily budget, asked of the AI in rent mode, no personal data (FR-REC-7) | Pass |
+| TC154 | with days given, only rentals that are free and allow that many days are suggested, with a price quote (FR-REC-7) | Pass |
+| TC155 | filters: bike only, and a rental that is hidden or taken is never suggested (FR-REC-7) | Pass |
+| TC156 | your own rental is never suggested to you (FR-REC-7) | Pass |
+| TC157 | an invented id is dropped; AI failure or a useless reply falls back to rule-based scoring (FR-REC-7, BR-12, BR-13) | Pass |
+| TC158 | the rules ranking prefers a rental inside the budget that is free over one that is booked right now (FR-REC-7) | Pass |
+| TC159 | a rental booked after the answer was cached disappears from the next answer (FR-REC-7, BR-12) | Pass |
+| TC160 | saved days that are already in the past are ignored (FR-REC-8) | Pass |
+| TC161 | buying still works as before and never shows rentals (FR-REC-3) | Pass |
+| TC162 | the public ad shows no phone number to anyone, not even verified users or the owner\'s own page (FR-PRIV-1) | Pass |
+| TC163 | you cannot ask before you have a live offer or booking; the reason is explained (FR-PRIV-2) | Pass |
+| TC164 | who may not ask: visitor, unverified user, the owner, admin, unknown vehicle (FR-PRIV-2) | Pass |
+| TC165 | with an open offer the buyer may ask; the owner is told (without any number) and sees the request (FR-PRIV-2, FR-PRIV-3) | Pass |
+| TC166 | nobody else can answer, and a stranger sees nothing of it (FR-PRIV-3) | Pass |
+| TC167 | allowing shows the owner\'s number to that buyer only (thread and ad page) and the buyer\'s number to the owner (FR-PRIV-3, FR-PRIV-4) | Pass |
+| TC168 | the owner can stop sharing; the buyer then sees no number and cannot ask again (FR-PRIV-3) | Pass |
+| TC169 | a buyer who did not offer their own number stays private to the owner (FR-PRIV-4) | Pass |
+| TC170 | an allowed number stays available after the deal is accepted, but a new ask needs a live offer again (FR-PRIV-3) | Pass |
+| TC171 | a booking request lets the renter ask; both sides only see numbers after the owner allows (FR-PRIV-1, FR-PRIV-3) | Pass |
+| TC172 | a different renter is not affected by someone else\'s approval (FR-PRIV-3) | Pass |
+| TC173 | both people can write while the booking is live, and each sees "mine" correctly (FR-CHAT-1) | Pass |
+| TC174 | the other person is notified, and the notification does not contain the message text (FR-CHAT-1, FR-PRIV-5) | Pass |
+| TC175 | messages are validated: empty, blank and too long are refused (FR-CHAT-1) | Pass |
+| TC176 | strangers, admins and visitors cannot read or write (FR-CHAT-1) | Pass |
+| TC177 | it keeps working through confirmed and running; messages are stored as plain text (FR-CHAT-1) | Pass |
+| TC178 | once the booking is over the chat is read-only for both (FR-CHAT-1) | Pass |
+| TC179 | deleting the ad removes its chats with it (FR-CHAT-1) | Pass |
+| TC180 | date helpers: real dates only, last day of a rental, overlap, and "today" in the marketplace time zone (BR-R4) | Pass |
+| TC181 | availability: back-to-back bookings chain, an overdue vehicle stays booked, only dates are public (FR-RENT-4) | Pass |
+| TC182 | a rental Vehicle needs a rent, not a price, and is never scored as a purchase (and a sale ad never as a rental) (FR-RENT-1, FR-REC-7) | Pass |
+| TC183 | phone visibility rule: the buyer sees the owner number only when allowed; the owner sees the buyer number only if it was offered (FR-PRIV-3, FR-PRIV-4) | Pass |
+| TC184 | only fixed columns can be changed by a booking transition, so a request can never choose a column (BR-R2) | Pass |
+| TC185 | a date search when no rental exists at all returns an empty list, not an error (FR-RENT-3) | Pass |
