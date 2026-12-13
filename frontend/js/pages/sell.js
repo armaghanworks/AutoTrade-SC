@@ -26,21 +26,34 @@ export default async function sell({ root, params, go, state: st, isCurrent }) {
   const val = (k, d = '') => (ad && ad[k] != null ? esc(ad[k]) : d);
   let picked = ad ? { id: ad.locationId, city: ad.city } : null; // the saved location row this ad will point to
   let category = ad ? ad.category : 'Car';
+  // 'SALE' or 'RENT'. #/sell?type=rent opens the form on the rent option. An existing ad keeps its type.
+  let listingType = ad ? ad.listingType : (/[?&]type=rent/i.test(location.hash) ? 'RENT' : 'SALE');
   let photoUrl = ad ? ad.photoUrl : null;
 
   root.innerHTML = `<div class="wrap page">
     <div class="page-head"><h1>${ad ? 'Edit your ad' : 'Post a vehicle'}</h1><p>${ad ? 'Changes to a live ad apply straight away.' : 'An admin approves new ads before they go live. You will get a notification.'}</p></div>
     <div class="sell-grid">
       <form class="panel" id="sf" novalidate>
-        <div class="form-section"><h3>What are you selling?</h3>
+        <div class="form-section"><h3>What do you want to do?</h3>
+          <div class="segmented" role="group" aria-label="Sell or rent out" style="margin-bottom:8px"><button type="button" data-type="SALE" aria-pressed="${listingType === 'SALE'}" ${ad ? 'disabled' : ''}>Sell it</button><button type="button" data-type="RENT" aria-pressed="${listingType === 'RENT'}" ${ad ? 'disabled' : ''}>${icon('key', 15)} Rent it out</button></div>
+          <p class="muted" id="type-hint" style="font-size:13.5px;margin-bottom:20px"></p>
+          <h3>About the vehicle</h3>
           <div class="segmented" role="group" aria-label="Vehicle type" style="margin-bottom:18px"><button type="button" data-cat="Car" aria-pressed="${category === 'Car'}">Car</button><button type="button" data-cat="Bike" aria-pressed="${category === 'Bike'}">Bike</button></div>
           <div class="field"><label for="title">Title</label><input class="input" id="title" name="title" value="${val('title')}" placeholder="Toyota Corolla Altis 2018"></div>
           <div class="row"><div class="field"><label for="brand">Brand</label><input class="input" id="brand" name="brand" value="${val('brand')}"></div><div class="field"><label for="model">Model</label><input class="input" id="model" name="model" value="${val('model')}"></div></div>
-          <div class="row-3"><div class="field"><label for="year">Year</label><input class="input" id="year" name="year" inputmode="numeric" value="${val('year')}"></div>
-            <div class="field"><label for="price">Price (Rs)</label><input class="input" id="price" name="price" inputmode="numeric" value="${val('price')}"></div>
+          <div class="row"><div class="field"><label for="year">Year</label><input class="input" id="year" name="year" inputmode="numeric" value="${val('year')}"></div>
             <div class="field"><label for="kilometers">Kilometers</label><input class="input" id="kilometers" name="kilometers" inputmode="numeric" value="${val('kilometers', '0')}"></div></div>
-          <div class="field"><label for="lowestPrice">Lowest price you will accept (Rs)</label><input class="input" id="lowestPrice" name="lowestPrice" inputmode="numeric" value="${ad && ad.lowestPrice ? esc(Math.round(ad.lowestPrice)) : ''}" autocomplete="off">
-            <span class="hint" id="lowest-hint">Hidden from buyers. An offer below this price is refused automatically. It must be at least ${MIN_FLOOR_PERCENT}% of your price.</span></div>
+          <div id="sale-fields">
+            <div class="field"><label for="price">Price (Rs)</label><input class="input" id="price" name="price" inputmode="numeric" value="${val('price')}"></div>
+            <div class="field"><label for="lowestPrice">Lowest price you will accept (Rs)</label><input class="input" id="lowestPrice" name="lowestPrice" inputmode="numeric" value="${ad && ad.lowestPrice ? esc(Math.round(ad.lowestPrice)) : ''}" autocomplete="off">
+              <span class="hint" id="lowest-hint">Hidden from buyers. An offer below this price is refused automatically. It must be at least ${MIN_FLOOR_PERCENT}% of your price.</span></div>
+          </div>
+          <div id="rent-fields" hidden>
+            <div class="field"><label for="rentPricePerDay">Rent per day (Rs)</label><input class="input" id="rentPricePerDay" name="rentPricePerDay" inputmode="numeric" value="${ad && ad.rentPricePerDay ? esc(Math.round(ad.rentPricePerDay)) : ''}" autocomplete="off"></div>
+            <div class="row"><div class="field"><label for="rentMinDays">Shortest rental (days)</label><input class="input" id="rentMinDays" name="rentMinDays" inputmode="numeric" value="${val('rentMinDays', '1')}"></div>
+              <div class="field"><label for="rentMaxDays">Longest rental (days)</label><input class="input" id="rentMaxDays" name="rentMaxDays" inputmode="numeric" value="${val('rentMaxDays', '30')}"></div></div>
+            <span class="hint">You confirm each request yourself and choose the pickup time. The renter pays you directly when they collect the vehicle, and you record it on AutoTrade.</span>
+          </div>
         </div>
         <div class="form-section"><h3>Engine and fuel</h3>
           <div class="row"><div class="field"><label for="fuelType">Fuel</label><select class="select" id="fuelType" name="fuelType">${FUEL.map((f) => `<option ${ad && ad.fuelType === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
@@ -66,11 +79,21 @@ export default async function sell({ root, params, go, state: st, isCurrent }) {
   const f = (n) => form.elements[n].value;
   const preview = () => {
     const price = Number(f('price').replace(/\D/g, '')) || 0;
-    const v = { id: 0, title: f('title') || 'Your vehicle title', brand: f('brand'), model: f('model'), price, kilometers: Number(f('kilometers')) || 0,
+    const rate = Number(f('rentPricePerDay').replace(/\D/g, '')) || 0;
+    const rent = listingType === 'RENT';
+    const v = { id: 0, listingType, rentPricePerDay: rate, title: f('title') || 'Your vehicle title', brand: f('brand'), model: f('model'), price, kilometers: Number(f('kilometers')) || 0,
       fuelAverage: f('fuelAverage') || '0', city: picked ? picked.city : 'Choose a location', category, bodyType: f('bodyType'), engineCC: f('engineCC'), photoUrl, postedAt: null, seller: { verified: true } };
     $('#preview', root).innerHTML = vehicleCard(v, { href: '#/sell' });
-    $('#fee', root).innerHTML = price ? `Estimated listing fee: <b>${moneyFull(fee(category, price))}</b>. This is for information only, nothing is charged.` : 'Enter a price to see the estimated listing fee (information only, nothing is charged).';
+    const basis = rent ? rate * 30 : price; // a rental's fee is worked out on about a month of rent (same as the server)
+    $('#fee', root).innerHTML = basis ? `Estimated listing fee: <b>${moneyFull(fee(category, basis))}</b>. This is for information only, nothing is charged.` : `Enter ${rent ? 'the rent per day' : 'a price'} to see the estimated listing fee (information only, nothing is charged).`;
   };
+  const swapType = () => {
+    $('#sale-fields', root).hidden = listingType !== 'SALE'; $('#rent-fields', root).hidden = listingType !== 'RENT';
+    $$('[data-type]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === listingType)));
+    $('#type-hint', root).textContent = ad ? 'An ad cannot change between sale and rent. To switch, post a new ad.' : listingType === 'RENT' ? 'Renters send you a request for dates. You confirm, collect payment at handover and mark the vehicle returned.' : 'Buyers send offers. You can accept, decline or counter them.';
+    preview();
+  };
+  $$('[data-type]', root).forEach((b) => b.addEventListener('click', () => { if (!ad) { listingType = b.dataset.type; swapType(); } }));
   const swap = () => {
     $('#car-fields', root).hidden = category !== 'Car'; $('#bike-fields', root).hidden = category !== 'Bike';
     $$('[data-cat]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === category)));
@@ -88,7 +111,7 @@ export default async function sell({ root, params, go, state: st, isCurrent }) {
   });
   ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
-  swap();
+  swap(); swapType();
 
   // Lowest price: suggest 90% of the price until the seller types their own number. Buyers never see this field.
   const lowestInput = $('#lowestPrice', root); const priceInput = $('#price', root); let lowestTouched = Boolean(ad && ad.lowestPrice);
@@ -120,8 +143,15 @@ export default async function sell({ root, params, go, state: st, isCurrent }) {
     e.preventDefault(); showFieldErrors(form, null);
     const fd = new FormData(form);
     fd.set('category', category);
-    fd.set('price', f('price').replace(/\D/g, ''));
-    fd.set('lowestPrice', f('lowestPrice').replace(/\D/g, ''));
+    fd.set('listingType', listingType);
+    if (listingType === 'SALE') {
+      fd.set('price', f('price').replace(/\D/g, ''));
+      fd.set('lowestPrice', f('lowestPrice').replace(/\D/g, ''));
+      ['rentPricePerDay', 'rentMinDays', 'rentMaxDays'].forEach((k) => fd.delete(k));
+    } else {
+      fd.set('rentPricePerDay', f('rentPricePerDay').replace(/\D/g, ''));
+      ['price', 'lowestPrice'].forEach((k) => fd.delete(k));
+    }
     if (category === 'Car') fd.delete('engineCC'); else { fd.delete('bodyType'); fd.delete('seats'); }
     if (!input.files[0]) fd.delete('photo');
     const btn = $('button[type=submit]', form); btn.disabled = true;

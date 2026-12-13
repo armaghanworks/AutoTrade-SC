@@ -24,6 +24,8 @@ export function renderHeader() {
         ${u.role === 'admin' ? '<a href="#/admin">' + icon('shield', 18) + ' Admin dashboard</a>' : `
         <a href="#/my-ads">${icon('list', 18)} My ads</a>
         <a href="#/my-offers">${icon('handshake', 18)} My offers</a>
+        <a href="#/my-bookings">${icon('key', 18)} My bookings</a>
+        <a href="#/wishlist">${icon('heart', 18)} Saved vehicles</a>
         ${u.verified ? '' : `<a href="#/verify">${icon('shield', 18)} Verify my CNIC</a>`}`}
         <button class="menu-item" id="logout">${icon('logout', 18)} Log out</button>
       </div>
@@ -105,7 +107,8 @@ export function renderFooter() {
     <div class="foot">
       <div style="max-width:340px"><a class="brand" href="#/">Auto<b style="color:#C9A66B">Trade</b></a>
         <p style="margin-top:14px">Used cars and bikes from CNIC-verified sellers. Every ad is approved and every offer is on record.</p></div>
-      <div><h4>Buy</h4><a href="#/browse">Browse vehicles</a><a href="#/for-you">Get recommendations</a><a href="#/my-offers">My offers</a></div>
+      <div><h4>Buy</h4><a href="#/browse">Browse vehicles</a><a href="#/for-you">Get recommendations</a><a href="#/my-offers">My offers</a><a href="#/wishlist">Saved vehicles</a></div>
+      <div><h4>Rent</h4><a href="#/browse?type=RENT">Rent a vehicle</a><a href="#/sell?type=rent">Rent out yours</a><a href="#/my-bookings">My bookings</a></div>
       <div><h4>Sell</h4><a href="#/verify">Get verified</a><a href="#/sell">Post an ad</a><a href="#/my-ads">My ads</a></div>
       <p class="legal">AutoTrade is a university project (SEL-311 Software Construction, Bahria University Islamabad). Identity checks make fraud harder to commit and easier to trace; they do not replace meeting in person and inspecting a vehicle.</p>
     </div></div>`;

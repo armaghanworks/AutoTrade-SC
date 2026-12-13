@@ -9,6 +9,8 @@ import { login, register } from './pages/auth.js';
 import verify from './pages/verify.js';
 import sell from './pages/sell.js';
 import { myAds, myOffers } from './pages/mine.js';
+import { myBookings } from './pages/bookings.js';
+import wishlist from './pages/wishlist.js';
 import forYou from './pages/foryou.js';
 import admin from './pages/admin.js';
 
@@ -22,6 +24,8 @@ route(/^\/sell$/, sell, 'Sell a vehicle');
 route(/^\/sell\/edit\/(\d+)$/, sell, 'Edit ad');
 route(/^\/my-ads$/, myAds, 'My ads');
 route(/^\/my-offers$/, myOffers, 'My offers');
+route(/^\/my-bookings$/, myBookings, 'My bookings');
+route(/^\/wishlist$/, wishlist, 'Saved vehicles');
 route(/^\/for-you$/, forYou, 'Recommended for you');
 route(/^\/admin$/, admin, 'Admin dashboard');
 

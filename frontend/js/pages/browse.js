@@ -4,15 +4,20 @@ import { state } from '../store.js';
 import { placePicker } from '../places.js';
 
 const RADIUS = [['', 'Any distance'], ['5', '5 km'], ['10', '10 km'], ['20', '20 km'], ['50', '50 km'], ['100', '100 km']];
-const PRESETS = [['Any price', '', ''], ['Under 10 lakh', '', '1000000'], ['10 to 30 lakh', '1000000', '3000000'], ['30 to 60 lakh', '3000000', '6000000'], ['Above 60 lakh', '6000000', '']];
+const PRESETS_SALE = [['Any price', '', ''], ['Under 10 lakh', '', '1000000'], ['10 to 30 lakh', '1000000', '3000000'], ['30 to 60 lakh', '3000000', '6000000'], ['Above 60 lakh', '6000000', '']];
+const PRESETS_RENT = [['Any price', '', ''], ['Under 5,000 / day', '', '5000'], ['5,000 to 10,000', '5000', '10000'], ['Above 10,000', '10000', '']];
+const localToday = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in the visitor's own time zone
 
 export default async function browse({ root, query, isCurrent }) {
   const f = { cat: query.cat || '', min: query.min || '', max: query.max || '', q: query.q || '', sort: query.sort || 'newest', verified: query.verified || '',
-    lat: query.lat || '', lon: query.lon || '', place: query.place || '', radius: query.radius || '' };
+    lat: query.lat || '', lon: query.lon || '', place: query.place || '', radius: query.radius || '',
+    type: String(query.type || '').toUpperCase() === 'RENT' ? 'RENT' : 'SALE', from: query.from || '', to: query.to || '' };
+  const presets = () => (f.type === 'RENT' ? PRESETS_RENT : PRESETS_SALE);
   const catIdOf = (name) => (state.categories.find((c) => c.name === name) || {}).id || '';
 
   root.innerHTML = `<div class="wrap page">
-    <div class="page-head"><h1>Browse vehicles</h1><p>Every ad here is admin-approved, and every seller is CNIC verified.</p></div>
+    <div class="page-head"><h1 id="h-title"></h1><p id="h-sub"></p>
+      <div class="segmented big" role="group" aria-label="Buy or rent" style="margin-top:18px"><button type="button" data-type="SALE" aria-pressed="false">Buy</button><button type="button" data-type="RENT" aria-pressed="false">${icon('key', 15)} Rent</button></div></div>
     <button class="btn btn-ghost filter-toggle" id="ftoggle" aria-expanded="false">${icon('search', 18)} Filters</button>
     <div class="layout-side">
       <aside class="panel sticky filters closed" id="filters" aria-label="Filters">
@@ -24,15 +29,18 @@ export default async function browse({ root, query, isCurrent }) {
           <button class="btn btn-ghost btn-sm" id="f-gps" type="button" style="justify-self:start">${icon('pin', 16)} Use my location</button></div>
         <div class="field" id="radius-wrap" hidden><label for="f-radius">Within</label>
           <select class="select" id="f-radius">${RADIUS.map(([v, l]) => `<option value="${v}" ${v === f.radius ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-        <div class="field"><span class="label">Price</span>
-          <div class="chips" id="presets">${PRESETS.map(([l, a, b], i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${l}</button>`).join('')}</div>
+        <div class="field" id="date-field" hidden><span class="label">Free on these days</span>
+          <div class="date-range"><label for="f-from">From</label><input class="input" id="f-from" type="date" value="${esc(f.from)}"><label for="f-to">To</label><input class="input" id="f-to" type="date" value="${esc(f.to)}"></div>
+          <span class="hint">Only vehicles with no booking on any of these days are shown.</span></div>
+        <div class="field"><span class="label" id="price-label">Price</span>
+          <div class="chips" id="presets"></div>
           <div class="row" style="margin-top:10px"><input class="input" id="f-min" inputmode="numeric" placeholder="Min Rs" value="${esc(f.min)}" aria-label="Minimum price"><input class="input" id="f-max" inputmode="numeric" placeholder="Max Rs" value="${esc(f.max)}" aria-label="Maximum price"></div></div>
         <label class="switch"><span>Verified sellers only</span><input type="checkbox" id="f-ver" ${f.verified ? 'checked' : ''}></label>
         <div class="field" style="margin-top:14px"><label for="f-sort">Sort by</label>
           <select class="select" id="f-sort"><option value="newest">Newest first</option><option value="price_asc">Price, low to high</option><option value="price_desc">Price, high to low</option><option value="distance">Nearest first</option></select></div>
         <button class="btn btn-ghost btn-block" id="f-clear" type="button">Clear filters</button>
       </aside>
-      <section aria-label="Results"><div class="result-bar"><strong id="count"></strong><span class="muted" id="hint"></span></div><div id="results"></div></section>
+      <section aria-label="Results"><div class="assist-hint" id="assist-hint" hidden>${icon('spark', 16)} Not sure which one? <a class="link" href="#/for-you?goal=rent">Let the AI assistant pick a rental for you</a>, by daily budget and your days.</div><div class="result-bar"><strong id="count"></strong><span class="muted" id="hint"></span></div><div id="results"></div></section>
     </div></div>`;
 
   $('#f-sort', root).value = f.sort;
@@ -63,9 +71,21 @@ export default async function browse({ root, query, isCurrent }) {
   });
   $('#f-radius', root).addEventListener('change', (e) => { f.radius = e.target.value; load(); });
 
+  const drawPresets = () => {
+    $('#presets', root).innerHTML = presets().map(([l], i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${l}</button>`).join('');
+    $$('#presets .chip', root).forEach((b) => b.addEventListener('click', () => { const [, a, z] = presets()[b.dataset.i]; f.min = a; f.max = z; $('#f-min', root).value = a; $('#f-max', root).value = z; load(); }));
+  };
   const sync = () => {
+    const rent = f.type === 'RENT';
+    $$('[data-type]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === f.type)));
+    $('#h-title', root).textContent = rent ? 'Rent a vehicle' : 'Browse vehicles';
+    $('#h-sub', root).textContent = rent ? 'Cars and bikes by the day from verified owners. Booked days are shown on every ad, or search by the days you need.' : 'Every ad here is admin-approved, and every seller is CNIC verified.';
+    $('#date-field', root).hidden = !rent;
+    $('#assist-hint', root).hidden = !rent;
+    $('#price-label', root).textContent = rent ? 'Rent per day' : 'Price';
+    $('#f-min', root).placeholder = rent ? 'Min Rs / day' : 'Min Rs'; $('#f-max', root).placeholder = rent ? 'Max Rs / day' : 'Max Rs';
     $$('[data-cat]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === f.cat)));
-    $$('#presets .chip', root).forEach((b) => { const [, a, z] = PRESETS[b.dataset.i]; b.setAttribute('aria-pressed', String(a === f.min && z === f.max)); });
+    $$('#presets .chip', root).forEach((b) => { const [, a, z] = presets()[b.dataset.i]; b.setAttribute('aria-pressed', String(a === f.min && z === f.max)); });
     $('#radius-wrap', root).hidden = !f.lat;
     $('#f-sort option[value="distance"]', root).disabled = !f.lat;
     if (!f.lat && f.sort === 'distance') f.sort = 'newest';
@@ -79,9 +99,10 @@ export default async function browse({ root, query, isCurrent }) {
     if (f.cat) params.set('categoryId', catIdOf(f.cat));
     if (f.min) params.set('minPrice', f.min); if (f.max) params.set('maxPrice', f.max);
     if (f.q) params.set('q', f.q); if (f.verified) params.set('verifiedOnly', '1');
-    params.set('sort', f.sort);
+    params.set('sort', f.sort); params.set('listingType', f.type);
+    if (f.type === 'RENT' && f.from) { params.set('availableFrom', f.from); params.set('availableTo', f.to || f.from); }
     if (f.lat) { params.set('lat', f.lat); params.set('lon', f.lon); if (f.radius) params.set('radiusKm', f.radius); }
-    const url = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sort' && v === 'newest')));
+    const url = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sort' && v === 'newest') && !(k === 'type' && v === 'SALE')));
     history.replaceState(null, '', `#/browse${url.toString() ? '?' + url : ''}`);
 
     const mine = ++seq; const box = $('#results', root);
@@ -93,10 +114,10 @@ export default async function browse({ root, query, isCurrent }) {
       const renderCard = (v) => isAdmin
         ? `<div style="display:flex;flex-direction:column;gap:8px">${vehicleCard(v)}<div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" style="flex:1" data-admin-deactivate="${v.id}" data-title="${esc(v.title)}">Deactivate</button><button class="btn btn-danger btn-sm" type="button" style="flex:1" data-admin-delete="${v.id}" data-title="${esc(v.title)}">Delete</button></div></div>`
         : vehicleCard(v);
-      $('#count', root).textContent = `${list.length} vehicle${list.length === 1 ? '' : 's'}`;
-      $('#hint', root).textContent = f.lat ? `${f.sort === 'distance' ? 'nearest first' : 'distance shown'}, from ${f.place || 'your place'}${f.radius ? `, within ${f.radius} km` : ''}` : (f.max ? `up to ${money(f.max)}` : '');
+      $('#count', root).textContent = `${list.length} ${f.type === 'RENT' ? 'rental' : 'vehicle'}${list.length === 1 ? '' : 's'}`;
+      $('#hint', root).textContent = f.lat ? `${f.sort === 'distance' ? 'nearest first' : 'distance shown'}, from ${f.place || 'your place'}${f.radius ? `, within ${f.radius} km` : ''}` : (f.max ? `up to ${money(f.max)}${f.type === 'RENT' ? ' per day' : ''}` : '');
       box.innerHTML = list.length ? `<div class="grid-cards">${list.map(renderCard).join('')}</div>`
-        : `<div class="empty"><h3>No vehicles match these filters</h3><p>${f.lat ? 'Try a bigger distance, another place or a wider price range.' : 'Try a wider price range or another search.'}</p><button class="btn btn-primary" id="empty-clear">Clear filters</button></div>`;
+        : `<div class="empty"><h3>No ${f.type === 'RENT' ? 'rentals' : 'vehicles'} match these filters</h3><p>${f.type === 'RENT' && f.from ? 'Try other days or a wider price range.' : f.lat ? 'Try a bigger distance, another place or a wider price range.' : 'Try a wider price range or another search.'}</p><button class="btn btn-primary" id="empty-clear">Clear filters</button></div>`;
       const ec = $('#empty-clear', root); if (ec) ec.addEventListener('click', clear);
       if (isAdmin) {
         $$('[data-admin-deactivate]', box).forEach((b) => b.addEventListener('click', async () => {
@@ -128,14 +149,25 @@ export default async function browse({ root, query, isCurrent }) {
     } catch (err) { if (mine === seq) box.innerHTML = `<div class="empty"><h3>Could not load vehicles</h3><p>${esc(err.message)}</p></div>`; }
   }
   const clear = () => {
-    Object.assign(f, { cat: '', min: '', max: '', q: '', sort: 'newest', verified: '', lat: '', lon: '', place: '', radius: '' });
-    near.clear(); $('#f-radius', root).value = '';
+    Object.assign(f, { cat: '', min: '', max: '', q: '', sort: 'newest', verified: '', lat: '', lon: '', place: '', radius: '', from: '', to: '' });
+    near.clear(); $('#f-radius', root).value = ''; $('#f-from', root).value = ''; $('#f-to', root).value = '';
     $('#f-q', root).value = ''; $('#f-min', root).value = ''; $('#f-max', root).value = ''; $('#f-sort', root).value = 'newest'; $('#f-ver', root).checked = false;
     load();
   };
 
   $$('[data-cat]', root).forEach((b) => b.addEventListener('click', () => { f.cat = b.dataset.cat; load(); }));
-  $$('#presets .chip', root).forEach((b) => b.addEventListener('click', () => { const [, a, z] = PRESETS[b.dataset.i]; f.min = a; f.max = z; $('#f-min', root).value = a; $('#f-max', root).value = z; load(); }));
+  // Buy / Rent: the price scale is different (total price vs per day), so the price boxes start again
+  $$('[data-type]', root).forEach((b) => b.addEventListener('click', () => {
+    if (f.type === b.dataset.type) return;
+    Object.assign(f, { type: b.dataset.type, min: '', max: '', from: '', to: '' });
+    $('#f-min', root).value = ''; $('#f-max', root).value = ''; $('#f-from', root).value = ''; $('#f-to', root).value = '';
+    drawPresets(); load();
+  }));
+  const fromEl = $('#f-from', root); const toEl = $('#f-to', root);
+  fromEl.min = localToday(); toEl.min = localToday();
+  fromEl.addEventListener('change', () => { f.from = fromEl.value; if (f.to && f.to < f.from) { f.to = f.from; toEl.value = f.to; } toEl.min = f.from || localToday(); load(); });
+  toEl.addEventListener('change', () => { f.to = toEl.value; if (f.to && !f.from) { f.from = f.to; fromEl.value = f.from; } load(); });
+  drawPresets();
   $('#f-q', root).addEventListener('input', debounce((e) => { f.q = e.target.value.trim(); load(); }));
   const num = (el, key) => el.addEventListener('input', debounce(() => { f[key] = el.value.replace(/[^\d]/g, ''); load(); }, 400));
   num($('#f-min', root), 'min'); num($('#f-max', root), 'max');

@@ -8,7 +8,7 @@ const CFG = {
 };
 
 export default async function home({ root, go, isCurrent }) {
-  const [vehicles, stats] = await Promise.all([api.get('/vehicles?sort=newest'), api.get('/stats')]);
+  const [vehicles, rentals, stats] = await Promise.all([api.get('/vehicles?sort=newest&listingType=SALE'), api.get('/vehicles?sort=newest&listingType=RENT'), api.get('/stats')]);
   if (!isCurrent()) return;
   const cars = vehicles.filter((v) => v.category === 'Car');
   const bikes = vehicles.filter((v) => v.category === 'Bike');
@@ -23,7 +23,8 @@ export default async function home({ root, go, isCurrent }) {
         <p class="lead hero-in d2">Every seller passes a CNIC check. Every ad is approved by an admin. Tell us your budget and our assistant picks the best matches from what is live right now.</p>
         <div class="hero-cta hero-in d2">
           <a class="btn btn-gold" href="#/browse">Browse vehicles</a>
-          <a class="btn btn-ghost-light" href="#/sell">Sell yours</a>
+          <a class="btn btn-ghost-light" href="#/browse?type=RENT">${icon('key', 17)} Rent a vehicle</a>
+          <a class="btn btn-ghost-light" href="#/sell">Sell or rent out yours</a>
         </div>
         <div class="hero-ledger hero-in d2">
           <div><strong class="num">${stats.activeAds}</strong><span>vehicles live</span></div>
@@ -55,9 +56,17 @@ export default async function home({ root, go, isCurrent }) {
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><div><h2>Just listed</h2><p>Fresh ads that an admin has approved, newest first.</p></div><a class="btn btn-ghost" href="#/browse">See all ${stats.activeAds}</a></div>
+      <div class="section-head"><div><h2>Just listed</h2><p>Fresh ads that an admin has approved, newest first.</p></div><a class="btn btn-ghost" href="#/browse">See all ${vehicles.length}</a></div>
       ${vehicles.length ? `<div class="grid-cards">${vehicles.slice(0, 8).map((v) => vehicleCard(v)).join('')}</div>`
         : '<div class="empty"><h3>No live ads yet</h3><p>Be the first to post one.</p><a class="btn btn-primary" href="#/sell">Post an ad</a></div>'}
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head"><div><h2>Rent by the day</h2><p>Need a car or bike for a trip? Pick your days, send a request, and the owner confirms.</p></div><a class="btn btn-ghost" href="#/browse?type=RENT">See all ${rentals.length} rental${rentals.length === 1 ? '' : 's'}</a></div>
+      ${rentals.length ? `<div class="grid-cards">${rentals.slice(0, 4).map((v) => vehicleCard(v)).join('')}</div>`
+        : '<div class="empty"><h3>No rentals yet</h3><p>Own a car or bike that sits idle? Rent it out and earn from it.</p><a class="btn btn-primary" href="#/sell?type=rent">Rent out a vehicle</a></div>'}
     </div>
   </section>
 
@@ -84,8 +93,8 @@ export default async function home({ root, go, isCurrent }) {
 
   <section class="section" style="padding-top:0">
     <div class="wrap"><div class="cta-band">
-      <div><h2>Selling? Get verified once, then post in minutes.</h2><p>Add photos, see a live preview, and answer offers from one screen.</p></div>
-      <a class="btn btn-gold" href="#/sell">Post your vehicle</a>
+      <div><h2>Selling or renting out? Get verified once, then post in minutes.</h2><p>Add photos, see a live preview, and answer offers and booking requests from one screen.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" href="#/sell">Post your vehicle</a><a class="btn btn-ghost-light" href="#/sell?type=rent">Rent it out</a></div>
     </div></div>
   </section>`;
 
@@ -146,7 +155,7 @@ export default async function home({ root, go, isCurrent }) {
   $('#r-ai', root).addEventListener('click', async () => {
     if (!state.user) { toast('Log in and the assistant will use these numbers.', 'info'); return go('/login?next=/for-you'); }
     try {
-      await api.put('/preferences', { maxBudget: currentBudget, minFuelAvg: Number(fuel.value), categoryId: catId(type), locationId: '' });
+      await api.put('/preferences', { goal: 'BUY', maxBudget: currentBudget, minFuelAvg: Number(fuel.value), categoryId: catId(type), locationId: '' });
       go('/for-you');
     } catch (err) { toast(err.message, 'bad'); }
   });

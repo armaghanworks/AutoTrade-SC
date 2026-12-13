@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { esc, icon, money, ago, vehicleArt, imageDialog, confirmDialog, toast, $, $$ } from '../ui.js';
+import { esc, icon, money, priceHtml, ago, vehicleArt, imageDialog, confirmDialog, toast, $, $$ } from '../ui.js';
 
 export default async function admin({ root, go, state, isCurrent }) {
   if (!state.user) return go('/login?next=/admin', { replace: true });
@@ -55,7 +55,7 @@ export default async function admin({ root, go, state, isCurrent }) {
 
   const aRow = (a) => `<article class="item" data-ad="${a.id}"><div class="item-main">
     <a class="thumb" href="#/vehicle/${a.id}">${vehicleArt(a)}</a>
-    <div><h3><a href="#/vehicle/${a.id}" style="text-decoration:none;color:inherit">${esc(a.title)}</a></h3><div style="font-family:var(--font-display);font-weight:600;margin-top:4px">${money(a.price)}</div>
+    <div><h3><a href="#/vehicle/${a.id}" style="text-decoration:none;color:inherit">${esc(a.title)}</a></h3><div style="font-family:var(--font-display);font-weight:600;margin-top:4px">${priceHtml(a)}</div>
       <div class="sub">${esc(a.category)}, ${a.year}, ${a.fuelAverage} km/l, ${esc(a.city)}</div><div class="sub">Seller: ${esc(a.seller.name)}${a.seller.verified ? ' (verified)' : ''}, posted ${ago(a.postedAt)}</div>
       <div class="reject-form" data-form hidden><input class="input" placeholder="Reason for rejecting (required)" aria-label="Reason"><button class="btn btn-danger btn-sm" data-confirm-reject>Confirm reject</button></div></div>
     <div class="actions"><button class="btn btn-ok btn-sm" data-approve-a="${a.id}">Approve</button><button class="btn btn-ghost btn-sm" data-reject-a="${a.id}">Reject</button><button class="btn btn-danger btn-sm" data-delete-a="${a.id}" data-title="${esc(a.title)}">Delete</button></div></div></article>`;
@@ -69,7 +69,7 @@ export default async function admin({ root, go, state, isCurrent }) {
           ${byAdmin ? '<span class="badge badge-slate">Deactivated by admin</span>' : ''}
           ${byAdmin && a.reactivationNote ? '<span class="badge badge-gold">Reactivation requested</span>' : ''}
         </div>
-        <h3><a href="#/vehicle/${a.id}" style="text-decoration:none;color:inherit">${esc(a.title)}</a></h3><div style="font-family:var(--font-display);font-weight:600;margin-top:4px">${money(a.price)}</div>
+        <h3><a href="#/vehicle/${a.id}" style="text-decoration:none;color:inherit">${esc(a.title)}</a></h3><div style="font-family:var(--font-display);font-weight:600;margin-top:4px">${priceHtml(a)}</div>
         <div class="sub">${esc(a.category)}, ${a.year}, ${a.fuelAverage} km/l, ${esc(a.city)}</div><div class="sub">Seller: ${esc(a.seller.name)}${a.seller.verified ? ' (verified)' : ''}, posted ${ago(a.postedAt)}</div>
         ${byAdmin && a.reactivationNote ? `<div class="notice-box info" style="margin:10px 0 0"><b>Seller request:</b> "${esc(a.reactivationNote)}"</div>` : ''}
         ${byAdmin ? '<div class="reject-form" data-form hidden><input class="input" placeholder="Reason for declining (required)" aria-label="Reason"><button class="btn btn-danger btn-sm" data-confirm-reject>Confirm decline</button></div>' : ''}

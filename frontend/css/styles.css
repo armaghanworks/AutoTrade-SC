@@ -466,3 +466,102 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .neg-new { margin-top: 14px; }
 .neg-new summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--slate); }
 .neg-new form { margin-top: 12px; }
+
+/* ======================================================================
+   Rentals and wishlist
+   ====================================================================== */
+.badge-rent { background: var(--ink); color: var(--gold); }
+.price small.per, .big-price small.per { font-family: var(--font-body); font-size: .5em; font-weight: 700; color: var(--slate); letter-spacing: 0; }
+.vcard .tag { flex-wrap: wrap; right: 12px; }
+.vcard .avail-line { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--gold-deep); }
+.segmented.big button { padding: 11px 30px; font-size: 15px; }
+.section-title { font-size: 20px; margin-bottom: 14px; }
+.link-btn { background: none; border: 0; color: var(--slate); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 14px; }
+.link-btn:hover { color: var(--rose); }
+
+/* calendar */
+.cal { max-width: 360px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cal-nav { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper); font-size: 22px; line-height: 1; cursor: pointer; }
+.cal-nav:hover:not(:disabled) { border-color: var(--ink); }
+.cal-nav:disabled { opacity: .35; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-week { margin-bottom: 4px; }
+.cal-week span { text-align: center; font-size: 12px; font-weight: 800; color: var(--slate); }
+.cal-cell { aspect-ratio: 1; border: 0; border-radius: 10px; background: #F1F3F9; font-weight: 700; font-size: 14px; color: var(--text); cursor: pointer; padding: 0; }
+.cal-cell.empty { background: none; cursor: default; }
+.cal-cell:hover:not(:disabled):not(.sel) { background: var(--gold-soft); }
+.cal-cell.today { box-shadow: inset 0 0 0 2px var(--ink); }
+.cal-cell.off { background: none; color: #B4B9CC; cursor: default; }
+.cal-cell.booked { background: var(--rose-soft); color: #92283d; text-decoration: line-through; cursor: not-allowed; }
+.cal-cell.sel { background: var(--gold); color: var(--ink); border-radius: 4px; }
+.cal-cell.sel-start { border-radius: 10px 4px 4px 10px; }
+.cal-cell.sel-end { border-radius: 4px 10px 10px 4px; }
+.cal-cell.sel-start.sel-end { border-radius: 10px; }
+.cal-cell.sel.bad { background: var(--rose); color: #fff; }
+.cal-legend { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--slate); font-weight: 600; flex-wrap: wrap; }
+.cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-legend .lg { width: 14px; height: 14px; border-radius: 4px; display: inline-block; background: #F1F3F9; }
+.cal-legend .lg.booked { background: var(--rose-soft); box-shadow: inset 0 0 0 1px var(--rose); }
+.cal-legend .lg.sel { background: var(--gold); }
+.booked-chip { background: var(--rose-soft); border-color: transparent; color: #92283d; cursor: default; }
+
+/* booking form */
+.stepper { display: grid; grid-template-columns: 46px 1fr 46px; gap: 8px; }
+.stepper button { border-radius: var(--r-input); border: 1.5px solid var(--line); background: var(--paper); font-size: 20px; font-weight: 700; cursor: pointer; }
+.stepper button:hover { border-color: var(--ink); }
+.stepper input { text-align: center; font-weight: 800; }
+.book-summary { margin-bottom: 14px; }
+.book-summary .summary-line { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 14.5px; }
+.book-summary .summary-total { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0 4px; border-top: 1px dashed var(--line); margin-top: 8px; }
+.book-summary .summary-total strong { font-family: var(--font-display); font-size: 22px; letter-spacing: -.02em; }
+.how-it-works { margin: 16px 0 0; padding-left: 20px; color: var(--slate); font-size: 13.5px; display: grid; gap: 4px; }
+.my-bookings-box { margin-bottom: 18px; padding: 14px; border-radius: 16px; background: #F6F7FB; display: grid; gap: 10px; }
+.mini-booking { display: grid; gap: 6px; font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.mini-booking:last-of-type { border-bottom: 0; padding-bottom: 0; }
+
+/* booking progress */
+.steps { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 4px 0 16px; padding: 0; }
+.steps li { position: relative; text-align: center; font-size: 12px; font-weight: 700; color: #9AA0B8; padding-top: 22px; }
+.steps li i { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 16px; height: 16px; border-radius: 50%; background: #E1E4EE; z-index: 1; }
+.steps li::before { content: ''; position: absolute; top: 7px; left: -50%; width: 100%; height: 2px; background: #E1E4EE; }
+.steps li:first-child::before { display: none; }
+.steps li.done, .steps li.now { color: var(--text); }
+.steps li.done i { background: var(--emerald); }
+.steps li.done::before, .steps li.now::before { background: var(--emerald); }
+.steps li.now i { background: var(--gold); box-shadow: 0 0 0 4px rgba(201, 166, 107, .3); }
+.booking-block .steps { margin-top: 12px; }
+
+/* wishlist */
+.wish-box { margin-top: 16px; padding: 18px; border-radius: 22px; background: var(--paper); box-shadow: var(--shadow-card); }
+.wish-head { display: flex; justify-content: space-between; align-items: center; }
+.wish-saved { display: inline-flex; align-items: center; gap: 8px; color: var(--rose); }
+.wish-saved svg { fill: currentColor; }
+.wish-privacy { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: var(--slate); font-weight: 600; }
+.wish-item.is-gone { opacity: .78; }
+.wish-item .label { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 640px) { .steps li { font-size: 10.5px; } .cal { max-width: 100%; } }
+
+/* layout fixes: date pickers have a wide natural width, so grid children must be allowed to shrink */
+.row > *, .row-3 > * { min-width: 0; }
+.input[type="date"], .input[type="time"] { min-width: 0; max-width: 100%; }
+.date-range { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 8px 10px; }
+.date-range label { font-size: 13px; font-weight: 700; color: var(--slate); }
+.segmented button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.segmented button svg { flex: none; }
+
+/* assistant: rentals */
+.quote-line { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-bottom: 4px; color: var(--gold-deep); font-weight: 700; }
+.assist-hint { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-radius: 16px; background: var(--amber-soft); color: #6d5116; font-size: 14.5px; font-weight: 600; margin-bottom: 14px; }
+
+/* private phone numbers */
+.contact-box { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #F1F3F9; font-size: 14px; color: var(--text); }
+.contact-box > svg { flex: none; margin-top: 2px; }
+.contact-box small { display: block; color: var(--slate); font-weight: 600; font-size: 12px; }
+.contact-box strong { font-size: 16px; }
+.contact-box.ok { background: var(--emerald-soft, #E3F5EC); }
+.contact-box.warn { background: var(--amber-soft); }
+.contact-box.ask { background: var(--paper); border: 1.5px dashed var(--line); }
+.contact-box .check { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13.5px; font-weight: 600; color: var(--slate); }
+.contact-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.tel { color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }

@@ -16,6 +16,20 @@ export function money(n) {
 export const moneyFull = (n) => `Rs ${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 export const km = (n) => `${Number(n || 0).toLocaleString('en-IN')} km`;
 
+// ---------- rentals: whole days written 'YYYY-MM-DD' (same text the server uses) ----------
+const DAY_MS = 86400000;
+const dayDate = (s) => new Date(`${s}T00:00:00Z`);
+export const addDaysTo = (s, n) => new Date(dayDate(s).getTime() + n * DAY_MS).toISOString().slice(0, 10);
+export const daysBetween = (a, b) => Math.round((dayDate(b) - dayDate(a)) / DAY_MS);
+export const fmtDay = (s, withYear = false) => dayDate(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+export const fmtWeekday = (s) => dayDate(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+export const fmtRange = (a, b) => (a === b ? fmtDay(a) : `${fmtDay(a)} to ${fmtDay(b)}`);
+
+// The price a card or row should show: "Rs 25 lakh" for a sale, "Rs 5,000 / day" for a rental.
+export const isRent = (v) => v && v.listingType === 'RENT';
+export const priceText = (v) => (isRent(v) ? `${moneyFull(v.rentPricePerDay)} / day` : money(v.price));
+export const priceHtml = (v) => (isRent(v) ? `${esc(moneyFull(v.rentPricePerDay))}<small class="per"> / day</small>` : esc(money(v.price)));
+
 export function ago(sqlDate) {
   if (!sqlDate) return '';
   const d = new Date(sqlDate.replace(' ', 'T') + 'Z');
@@ -53,6 +67,11 @@ const P = {
   clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
   eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
   chev: '<path d="M6 9l6 6 6-6"/>',
+  heart: '<path d="M12 20.500s-7.500-4.600-9.200-9.400C1.700 7.800 3.800 4.500 7 4.500c2 0 3.400 1.100 5 3 1.600-1.900 3-3 5-3 3.200 0 5.300 3.300 4.200 6.600-1.700 4.800-9.200 9.400-9.200 9.400z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  phone: '<path d="M5 4h4l2 5-2.500 1.500a11 11 0 005.500 5.500L15 13.500l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
 };
 export const icon = (name, size = 20) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
@@ -168,15 +187,58 @@ export function statusBadge(status) {
   return `<span class="badge ${cls}">${label}</span>`;
 }
 
+// Public "is it free?" picture of a rental, built from the dates the server sends (never names).
+export function availabilityBadge(av) {
+  if (!av) return '';
+  if (av.state === 'BOOKED_NOW') return `<span class="badge badge-rose">${icon('cal', 13)} Booked · free from ${esc(fmtDay(av.freeFrom))}</span>`;
+  return `<span class="badge badge-verified">${icon('check', 13)} Available now</span>`;
+}
+export const nextBookedLine = (av) => (av && av.state === 'AVAILABLE' && av.nextBooking ? `Next booked ${fmtRange(av.nextBooking.startDate, av.nextBooking.endDate)}` : '');
+
+export function bookingBadge(status) {
+  const map = { REQUESTED: ['badge-gold', 'Waiting for owner'], CONFIRMED: ['badge-verified', 'Confirmed'], ACTIVE: ['badge-gold', 'Vehicle is out'], COMPLETED: ['badge-slate', 'Completed'],
+    DECLINED: ['badge-slate', 'Declined'], CANCELLED: ['badge-slate', 'Cancelled'], EXPIRED: ['badge-slate', 'Expired'] };
+  const [cls, text] = map[status] || ['badge-slate', status];
+  return `<span class="badge ${cls}">${text}</span>`;
+}
+
+// A small form in a dialog. fields: [{ name, label, type: 'text'|'time'|'select'|'textarea', options: [[value, label]], placeholder, maxlength, value, hint }]
+// Resolves with { name: value } or null if cancelled.
+export function formDialog({ title, text, fields, confirmLabel = 'Save' }) {
+  return new Promise((resolve) => {
+    const input = (f) => {
+      const common = `name="${esc(f.name)}" id="fd-${esc(f.name)}"`;
+      if (f.type === 'select') return `<select class="select" ${common}>${f.options.map(([v, l]) => `<option value="${esc(v)}"${v === f.value ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+      if (f.type === 'textarea') return `<textarea class="textarea" ${common} rows="3" maxlength="${f.maxlength || 300}" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea>`;
+      return `<input class="input" ${common} type="${f.type || 'text'}" maxlength="${f.maxlength || 100}" placeholder="${esc(f.placeholder || '')}" value="${esc(f.value || '')}">`;
+    };
+    const { back, close } = openModal(`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}
+      <form class="stack" data-form novalidate>${fields.map((f) => `<div class="field"><label for="fd-${esc(f.name)}">${esc(f.label)}</label>${input(f)}${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ''}</div>`).join('')}
+      <div class="actions"><button type="button" class="btn btn-ghost" data-no>Cancel</button><button class="btn btn-primary" type="submit">${esc(confirmLabel)}</button></div></form></div>`,
+    { onClose: () => resolve(null) });
+    $('[data-no]', back).addEventListener('click', close);
+    $('[data-form]', back).addEventListener('submit', (e) => {
+      e.preventDefault();
+      resolve(Object.fromEntries(new FormData(e.target).entries()));
+      close();
+    });
+    const first = $('input, select, textarea', back); if (first) first.focus();
+  });
+}
+
 export function vehicleCard(v, { href } = {}) {
   const spec = v.category === 'Bike' ? `${v.engineCC} cc` : v.bodyType;
-  return `<a class="vcard" href="${href || `#/vehicle/${v.id}`}" aria-label="${esc(v.title)}, ${esc(money(v.price))}, ${esc(v.city)}">
+  const rent = isRent(v);
+  const next = rent ? nextBookedLine(v.availability) : '';
+  return `<a class="vcard${rent ? ' is-rent' : ''}" href="${href || `#/vehicle/${v.id}`}" aria-label="${esc(v.title)}, ${esc(priceText(v))}, ${esc(v.city)}">
     <div class="art">${vehicleArt(v)}</div>
-    <div class="tag">${v.distanceKm != null ? `<span class="badge badge-slate">${v.distanceKm} km away</span>` : ''}</div>
+    <div class="tag">${rent ? `<span class="badge badge-rent">${icon('key', 13)} For rent</span>` : ''}${rent ? availabilityBadge(v.availability) : ''}${v.distanceKm != null ? `<span class="badge badge-slate">${v.distanceKm} km away</span>` : ''}</div>
     <div class="body">
-      <div class="price">${money(v.price)}</div>
+      <div class="price">${priceHtml(v)}</div>
       <div class="name">${esc(v.title)}</div>
       <div class="meta"><span>${icon('gauge', 15)}${km(v.kilometers)}</span><span>${icon('fuel', 15)}${v.fuelAverage} km/l</span><span>${esc(spec || '')}</span></div>
+      ${next ? `<div class="avail-line">${icon('cal', 14)} ${esc(next)}</div>` : ''}
       <div class="where"><span>${icon('pin', 14)} ${esc(v.city)}</span><span>${ago(v.postedAt)}</span></div>
     </div></a>`;
 }

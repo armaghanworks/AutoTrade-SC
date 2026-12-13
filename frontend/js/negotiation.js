@@ -2,13 +2,14 @@
 // The server decides who may do what (turns, lowest price, limits); this file only shows it and sends the actions.
 import { api } from './api.js';
 import { esc, moneyFull, ago, toast, confirmDialog, statusBadge } from './ui.js';
+import { contactHtml, bindContact } from './contactbox.js';
 
 const LABEL = { OFFER: 'Offer', COUNTER: 'Counter offer' };
 
 export function mountThread(host, offerId, { onChange, pollMs = 8000 } = {}) {
   let data = null; let sig = ''; let showCounter = false;
 
-  const signature = (d) => `${d.offer.status}|${d.offer.turn}|${d.offer.amount}|${d.events.length}|${d.offer.adStatus}`;
+  const signature = (d) => `${d.offer.status}|${d.offer.turn}|${d.offer.amount}|${d.events.length}|${d.offer.adStatus}|${d.contact ? `${d.contact.status}${d.contact.phone}` : ''}`;
 
   function eventHtml(e) {
     const who = e.mine ? 'You' : esc(e.senderName);
@@ -34,6 +35,7 @@ export function mountThread(host, offerId, { onChange, pollMs = 8000 } = {}) {
     host.innerHTML = `<div class="neg">
       <div class="neg-head"><div><small>Current price</small><strong>${moneyFull(o.amount)}</strong><small> asking ${moneyFull(o.askingPrice)}</small></div>${turnBadge(o)}</div>
       ${o.lowestPrice ? `<div class="neg-low">Your lowest acceptable price: <b>${moneyFull(o.lowestPrice)}</b> (buyers cannot see it)</div>` : ''}
+      ${contactHtml(data.contact, o.otherName)}
       <div class="neg-log" role="log" aria-live="polite">${events.map(eventHtml).join('')}</div>
       ${open ? `
         ${adPaused ? '<div class="notice-box info">This ad is not live right now, so prices cannot change or be accepted. You can still chat.</div>' : ''}
@@ -54,6 +56,7 @@ export function mountThread(host, offerId, { onChange, pollMs = 8000 } = {}) {
 
   function bind() {
     const o = data.offer;
+    bindContact(host, data.contact, { vehicleId: o.vehicleId, otherName: o.otherName, done: async () => { await load(true); changed(); } });
     host.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', async () => {
       const act = b.dataset.act;
       if (act === 'toggle') { showCounter = !showCounter; const f = host.querySelector('.neg-counter'); f.hidden = !showCounter; if (showCounter) f.amount.focus(); return; }
