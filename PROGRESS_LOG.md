@@ -81,13 +81,14 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 5 | 14 Dec 2026 | Docs: update documentation references and test case count in README | Muhammad Roman | README only (3 lines): documentation references and test count | [47217fa](https://github.com/armaghanworks/AutoTrade-SC/commit/47217fa) |
 | 5 | 14 Dec 2026 | Refactor: remove obsolete user creation and migration scripts; update table creation comments for clarity | Muhammad Armaghan Khan | Removes database/00_create_user.sql and database/04_rentals_wishlist_migration.sql; edits 01_create_tables.sql and 03_queries.sql | [3afe206](https://github.com/armaghanworks/AutoTrade-SC/commit/3afe206) |
 | 5 | 14 Dec 2026 | Docs: update README to reflect the addition of 4 new tables in the database setup instructions | Muhammad Armaghan Khan | README only (1 line): table count in the setup steps | [1219e9f](https://github.com/armaghanworks/AutoTrade-SC/commit/1219e9f) |
- 
+| 5 | 14 Dec 2026 | docs: update README to streamline database setup instructions | Muhammad Roman | | [e4e16ba](https://github.com/armaghanworks/AutoTrade-SC/commit/e4e16ba) |
+
 ## Commit count (from `git log`, all author names of one person added together)
  
 | Member | All commits | Meaningful commits* | Different days |
 |---|---|---|---|
 | Muhammad Armaghan Khan | 47 | 40 | 7 (29 Nov, 30 Nov, 7 Dec, 8 Dec, 9 Dec, 13 Dec, 14 Dec) |
-| Muhammad Roman | 30 | 29 | 5 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec) |
+| Muhammad Roman | 31 | 30 | 5 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec) |
  
 *Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful. A commit that only changes this log or one line of the README is counted.
  
