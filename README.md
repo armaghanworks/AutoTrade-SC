@@ -84,9 +84,8 @@ You need Node.js 18 or newer, and Oracle Database with SQL Developer (Oracle XE 
 ### 1. Create the database user and tables (SQL Developer)
 
 1. In SQL Developer, connect as **SYSTEM** to your pluggable database (service name `XEPDB1` on XE 21c, `XE` on XE 11g).
-2. Open `database/00_create_user.sql` and press **F5** (Run Script). SQL Developer asks for the new password of the `autotrade` user. Type one and remember it.
-3. Create a new connection in SQL Developer for the **autotrade** user (host `localhost`, port `1521`, same service name) and connect with it.
-4. With that connection open, run `database/01_create_tables.sql` (F5), then `database/02_insert_data.sql` (F5). You should now see 14 tables under Tables, with the demo accounts, 18 ads and the 10 cities already inside.
+2. Create a new connection in SQL Developer for the **autotrade** user (host `localhost`, port `1521`, same service name) and connect with it.
+3. With that connection open, run `database/01_create_tables.sql` (F5), then `database/02_insert_data.sql` (F5). You should now see 14 tables under Tables, with the demo accounts, 18 ads and the 10 cities already inside.
 
 `01_create_tables.sql` drops the old tables first, so running it again gives you a clean database (then run `02_insert_data.sql` again). `database/03_queries.sql` has ready-made SELECT queries for checking the data. There is no seed script: all demo data is plain SQL in `02_insert_data.sql`.
 
