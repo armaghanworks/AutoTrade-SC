@@ -2,7 +2,7 @@
 
 The proposal was dated 18 Nov 2026. This is the one page that lists everything that is different in the final project and why, so the SRS, SDS, report and viva all say the same thing.
 
-Contents: 1 At a glance, 2 New and changed requirements, 3 Design changes, 4 Unchanged, 5 Still out of scope, 6 Rule numbering note, 7 Documents to update.
+Contents: 1 At a glance, 2 New and changed requirements, 3 Design changes, 4 Unchanged, 5 Still out of scope, 6 Rule numbering note, 7 Updated documents.
 
 ---
 
@@ -136,7 +136,7 @@ The proposal had 9 tables. The final project has 14.
 | `PhoneRequests` (new) | A buyer's request for an owner's number: status PENDING, ALLOWED or DECLINED, and whether the buyer offered their own number. One per vehicle and person. |
 | `Wishlist` (new) | A user's saved vehicle and private note. One per vehicle and person. |
 
-Booking status: `REQUESTED`, `CONFIRMED`, `ACTIVE`, `COMPLETED`, `DECLINED`, `CANCELLED`, `EXPIRED`. Payment status: `UNPAID`, `PAID`, `REFUNDED`. Dates are text so the same comparison works in Oracle and SQLite. For an existing database use `database/04_rentals_wishlist_migration.sql`; for a new one run `01_create_tables.sql` and `02_insert_data.sql`.
+Booking status: `REQUESTED`, `CONFIRMED`, `ACTIVE`, `COMPLETED`, `DECLINED`, `CANCELLED`, `EXPIRED`. Payment status: `UNPAID`, `PAID`, `REFUNDED`. Dates are text so the same comparison works in Oracle and SQLite. The old migration script was removed. Back up existing data before any schema change; for a clean demo database run `01_create_tables.sql` and `02_insert_data.sql` (destructive reset).
 
 ## 3.2 New and changed classes and modules
 | Where | What |
@@ -237,3 +237,7 @@ NADRA or fingerprint verification, an online payment gateway (rental payments ar
 In the proposal, BR-10 means "only verified users can post ads or send offers" and BR-11 means "a valid, unique CNIC". Later documents and some code comments also use BR-10 and BR-11 for the hidden lowest price rules. Both meanings are in use, so the SRS should either rename the lowest price rules (for example BR-14 and BR-15) or state clearly which meaning each section uses. The rental rules use the separate prefix `BR-R`. The test titles for TC87 to TC103 use the lowest price meaning.
 
 
+
+# 7. Updated documents
+
+The updated SRS and SDS describe the final implementation. The original baseline remains in Git history. Canonical IDs in the updated SRS: FR-SRCH-7 for proximity (legacy FR-SRCH-4); FR-AD-9 for hiding (legacy FR-AD-8); FR-REC-9 for rental recommendations (legacy FR-REC-7); BR-14 and BR-15 for hidden floor (legacy BR-10 and BR-11 in negotiation tests). Original IDs retain their original specification meanings.

@@ -17,7 +17,7 @@ Instructor: Engr. Saad Mazhar Khan
 Online vehicle classifieds are open notice boards: ads are often fake, duplicated or already sold, and buyers do not know who they deal with. AutoTrade enforces rules on the server:
 
 - **CNIC verification.** Users send a CNIC number and card photo. An admin reviews it and the user gets a Verified badge. Only verified users can post ads or send offers. Only a keyed hash and the last four digits are stored, and the photo is deleted after the decision.
-- **Moderated ads with a fixed lifecycle.** New ads are Pending until an admin approves them (Pending, Active, Sold, or Pending, Rejected). Sold and rejected ads cannot be edited or bought.
+- **Moderated ads with a fixed lifecycle.** New ads are Pending until an admin approves them (Pending, Active, Inactive, Sold or Rejected). Sold and rejected ads cannot be edited or bought.
 - **Offers.** A buyer sends an offer, the seller accepts or rejects it (or counters). A user can have at most 10 pending or active ads. Accepting sells the ad and closes the other open offers in one transaction.
 - **AI recommendations.** The buyer sets budget, vehicle type, fuel average and city. The server builds a shortlist of live ads, asks Google Gemini to pick the best five, checks every returned id against the shortlist, and falls back to rule-based scoring if the AI fails.
 - **Negotiation.** Sellers set a hidden lowest price on every ad. A buyer offering less sees "Price is too low, not acceptable.". Sellers can answer an offer with a counter offer, the two can counter back and forth and chat, and either can accept (the seller accepts the buyer's price, the buyer accepts the seller's counter). See `docs/CHANGES_FROM_PROPOSAL.md`.
@@ -29,6 +29,10 @@ Online vehicle classifieds are open notice boards: ads are often fake, duplicate
 - **Notifications.** The bell updates every 5 seconds (new offer, offer decision, ad approved or rejected, verification result).
 
 Out of scope: fingerprint or NADRA verification, an online payment gateway and a mobile app. (Chat inside an offer, counter offers, OpenStreetMap place search, rentals, the private wishlist, brand and year filters and vehicle comparison were added after the proposal; see `docs/CHANGES_FROM_PROPOSAL.md`.)
+
+- **Rentals:** request whole-day bookings, confirm availability, record offline payment, hand over and return. Booking chat is private.
+- **Wishlist and contact:** private saved notes and consent-based phone sharing.
+- **Interface:** comparison, instalment estimates, light/dark theme and rental recommendations.
 
 ## Technology
 
@@ -86,7 +90,7 @@ You need Node.js 18 or newer, and Oracle Database with SQL Developer (Oracle XE 
 ### 1. Create the database user and tables (SQL Developer)
 
 1. In SQL Developer, connect as **SYSTEM** to your pluggable database (service name `XEPDB1` on XE 21c, `XE` on XE 11g).
-2. Create a new connection in SQL Developer for the **autotrade** user (host `localhost`, port `1521`, same service name) and connect with it.
+2. Create the `autotrade` database user with a local password and appropriate CREATE SESSION, CREATE TABLE privileges and tablespace quota if it does not exist. Create a new connection in SQL Developer for the **autotrade** user (host `localhost`, port `1521`, same service name) and connect with it.
 3. With that connection open, run `database/01_create_tables.sql` (F5), then `database/02_insert_data.sql` (F5). You should now see 14 tables under Tables, with the demo accounts, 18 ads and the 10 cities already inside.
 
 `01_create_tables.sql` drops the old tables first, so running it again gives you a clean database (then run `02_insert_data.sql` again). `database/03_queries.sql` has ready-made SELECT queries for checking the data. There is no seed script: all demo data is plain SQL in `02_insert_data.sql`.
@@ -106,7 +110,7 @@ You need Node.js 18 or newer, and Oracle Database with SQL Developer (Oracle XE 
    ```
 3. Open http://localhost:3000.
 
-Demo logins (all use the password `Demo1234`, also shown on the login page): `armaghan@autotrade.pk` and `roman@autotrade.pk` (verified, own the demo ads and offers) and `newuser@autotrade.pk` (not verified, to try the CNIC flow). Log in as the admin with the email and password from `.env`. Anyone who registers on the site is stored in the `Users` table automatically.
+Demo logins (all use the password `Demo1234`, for local demonstration only): `armaghan@autotrade.pk` and `roman@autotrade.pk` (verified, own the demo ads and offers) and `newuser@autotrade.pk` (not verified, to try the CNIC flow). Log in as the admin with the email and password from `.env`. Anyone who registers on the site is stored in the `Users` table automatically.
 
 ### If something goes wrong
 
@@ -116,7 +120,7 @@ Demo logins (all use the password `Demo1234`, also shown on the login page): `ar
 | `ORA-12541` or `NJS-503` or "connection refused" | The Oracle listener or database service is not running. Start the Oracle services, then try again |
 | `ORA-12514` or "service name" errors | The service name in `DB_CONNECT_STRING` is wrong. Use the one you used in SQL Developer (`XEPDB1` or `XE`) |
 | `ORA-00942 table or view does not exist` | Run `01_create_tables.sql` while connected as `autotrade` |
-| `ORA-01950 no privileges on tablespace` | Run `00_create_user.sql` again (it gives the user quota on `users`) |
+| `ORA-01950 no privileges on tablespace` | Ask the Oracle administrator to grant the autotrade user quota on the users tablespace; the old script was removed. |
 
 ### Place search (OpenStreetMap)
 
@@ -141,4 +145,13 @@ All SQL lives in `backend/src/repositories/` and is written once with named bind
 
 ## Git workflow
 
-`main` always works. Each feature is built on its own branch and merged by a pull request that the other member reviews. Commit messages describe what changed. `PROGRESS_LOG.md` is updated every week.
+The planned workflow used feature branches and reviewed pull requests. In practice most implementation commits went directly to main; no pull requests were opened according to PROGRESS_LOG.md. Preserve the actual history. Update the progress log after real commits and tag the final reviewed commit v1.0.
+
+## Final project documents
+
+- [Updated SRS](docs/AutoTrade_SRS.pdf)
+- [Updated SDS](docs/AutoTrade_SDS.pdf)
+- [Change rationale](docs/CHANGES_FROM_PROPOSAL.md)
+- [Tests](docs/TEST_CASES.md) and [bug log](docs/BUG_LOG.md)
+
+The original low-fidelity prototype remains the baseline. Add the actual high-fidelity design link and final report when ready. Do not include `.env` in the submission archive.

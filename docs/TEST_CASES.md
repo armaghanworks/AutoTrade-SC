@@ -210,3 +210,7 @@ Run with `cd backend && npm test`. **All 187 cases passed on the last full run (
 | TC184 | only fixed columns can be changed by a booking transition, so a request can never choose a column (BR-R2) | Pass |
 | TC185 | a date search when no rental exists at all returns an empty list, not an error (FR-RENT-3) | Pass |
 | TC186 | brand (any letter case), from-year and to-year filters narrow the public list and combine with AND; a non-numeric year is refused with 400 (FR-SRCH-6) | Pass |
+
+## Final project traceability note
+
+Use the SRS canonical ID mapping in CHANGES_FROM_PROPOSAL.md. Existing test names are historical and have not been renamed. The recorded 187/187 result is not a new execution; rerun and update actual results before submission.

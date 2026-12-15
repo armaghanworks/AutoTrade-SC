@@ -91,7 +91,7 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 5 | 15 Dec 2026 | docs: update comment in .env.example for clarity on Oracle database setup | Muhammad Roman | | [31a6b88](https://github.com/armaghanworks/AutoTrade-SC/commit/31a6b88) |
 | 5 | 15 Dec 2026 | docs: remove redundant references to replaced documents in changes summary | Muhammad Roman | | [e1f95cc](https://github.com/armaghanworks/AutoTrade-SC/commit/e1f95cc) |
 
-## Commit count (from `git log` up to commit `58b0f82`, all author names of one person added together)
+## Commit count (from `git log` up to commit `9f1c2ef` (supplied snapshot), all author names of one person added together)
  
 | Member | All commits | Meaningful commits* | Different days |
 |---|---|---|---|
@@ -100,7 +100,7 @@ Every row comes from `git log` of the real repository: real date, real author, r
  
 *Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful. A commit that only changes this log or one line of the README is counted.
  
-The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members meet this: Armaghan has 44 meaningful commits on 8 different days and Roman has 31 on 6 different days (3, 7, 8, 9, 14 and 15 Dec).
+The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members meet this: Armaghan has 44 meaningful commits on 8 different days and Roman has 33 on 6 different days (3, 7, 8, 9, 14 and 15 Dec).
  
 ## Notes about how the work was committed
  
@@ -113,5 +113,7 @@ The proposal asks for at least 15 meaningful commits per member on at least 5 di
  
 ## Still to do
  
-- High-fidelity prototype link and final report.
+- Add the high-fidelity prototype link and final report.
+- Commit updated SRS/SDS and documentation; append the real commit IDs and refresh counts afterward.
+- Verify and tag the final submission commit (the supplied v1.0 points to 0d6a6d6).
  
