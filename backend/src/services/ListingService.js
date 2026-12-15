@@ -275,6 +275,9 @@ class ListingService {
       maxPrice: query.maxPrice !== undefined && query.maxPrice !== '' ? v.number(query.maxPrice, 'Maximum price', { min: 0 }) : null,
       q: typeof query.q === 'string' ? query.q.trim().slice(0, 60) : '',
       sort: query.sort,
+      brand: typeof query.brand === 'string' ? query.brand.trim().slice(0, 60) : '',
+      minYear: query.minYear ? v.number(query.minYear, 'From year', { min: 1900 }) : null,
+      maxYear: query.maxYear ? v.number(query.maxYear, 'To year', { min: 1900 }) : null,
       verifiedOnly: query.verifiedOnly === '1' || query.verifiedOnly === 'true',
       // SALE, RENT or ALL (default). For rentals the price filters and price sort mean "per day".
       listingType: v.oneOf(String(query.listingType || 'ALL').toUpperCase(), 'Listing type', ['SALE', 'RENT', 'ALL']),

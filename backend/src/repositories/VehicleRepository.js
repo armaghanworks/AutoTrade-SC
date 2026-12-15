@@ -65,7 +65,7 @@ class VehicleRepository extends BaseRepository {
 
   // Public listing: only ACTIVE ads (FR-SRCH-1). Filters are combined with AND.
   // listingType: 'SALE', 'RENT' or 'ALL' (default). For rentals the price filters and price sort use the price PER DAY.
-  search({ categoryId, locationId, minPrice, maxPrice, q, sort, verifiedOnly, listingType = 'ALL' } = {}) {
+  search({ categoryId, locationId, minPrice, maxPrice, q, sort, verifiedOnly, listingType = 'ALL', brand, minYear, maxYear } = {}) {
     const where = ["li.status = 'ACTIVE'"];
     const b = {};
     const priceCol = listingType === 'RENT' ? 'v.rent_price_per_day' : 'v.price';
@@ -75,6 +75,9 @@ class VehicleRepository extends BaseRepository {
     if (minPrice != null) { where.push(`${priceCol} >= :p_min`); b.p_min = minPrice; }
     if (maxPrice != null) { where.push(`${priceCol} <= :p_max`); b.p_max = maxPrice; }
     if (verifiedOnly) where.push("u.verification_status = 'VERIFIED'");
+    if (brand) { where.push('UPPER(v.brand) = :p_brand'); b.p_brand = brand.toUpperCase(); }
+    if (minYear != null) { where.push('v.model_year >= :p_ymin'); b.p_ymin = minYear; }
+    if (maxYear != null) { where.push('v.model_year <= :p_ymax'); b.p_ymax = maxYear; }
     if (q) {
       where.push('(UPPER(v.title) LIKE :p_q1 OR UPPER(v.brand) LIKE :p_q2 OR UPPER(v.model_name) LIKE :p_q3)');
       const like = `%${q.toUpperCase()}%`; b.p_q1 = like; b.p_q2 = like; b.p_q3 = like;

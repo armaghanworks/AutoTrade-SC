@@ -1,7 +1,7 @@
 {
   "name": "autotrade-backend",
   "version": "1.0.0",
-  "description": "AutoTrade: verified vehicle marketplace (SEL-311)",
+  "description": "AutoTrade: verified vehicle marketplace (VP Lab)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
