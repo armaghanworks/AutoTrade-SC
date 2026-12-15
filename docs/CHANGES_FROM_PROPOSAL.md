@@ -1,6 +1,6 @@
 # Changes from the approved proposal
 
-The proposal was dated 18 Nov 2026. This is the one page that lists everything that is different in the final project and why, so the SRS, SDS, report and viva all say the same thing. It replaces `CHANGES_AFTER_A3.md`, `PLACES_FEATURE.md` and `RENTALS_AND_WISHLIST.md`.
+The proposal was dated 18 Nov 2026. This is the one page that lists everything that is different in the final project and why, so the SRS, SDS, report and viva all say the same thing.
 
 Contents: 1 At a glance, 2 New and changed requirements, 3 Design changes, 4 Unchanged, 5 Still out of scope, 6 Rule numbering note, 7 Documents to update.
 
@@ -226,7 +226,7 @@ The distance is a straight line, not a road distance. Rate limits, the too-low c
 
 # 4. Unchanged
 
-CNIC verification with admin review, the Verified badge, admin approval of ads, BR-1, BR-3 to BR-8, BR-12, BR-13, the server-side AI shortlist with id checking and rule-based fallback, notifications every few seconds, the layered design (routes, controllers, services, repositories), the roles Visitor, User and Admin, and the Jest and Supertest tests (now 186 cases).
+CNIC verification with admin review, the Verified badge, admin approval of ads, BR-1, BR-3 to BR-8, BR-12, BR-13, the server-side AI shortlist with id checking and rule-based fallback, notifications every few seconds, the layered design (routes, controllers, services, repositories), the roles Visitor, User and Admin, and the Jest and Supertest tests (now 187 cases).
 
 # 5. Still out of scope
 
@@ -236,8 +236,4 @@ NADRA or fingerprint verification, an online payment gateway (rental payments ar
 
 In the proposal, BR-10 means "only verified users can post ads or send offers" and BR-11 means "a valid, unique CNIC". Later documents and some code comments also use BR-10 and BR-11 for the hidden lowest price rules. Both meanings are in use, so the SRS should either rename the lowest price rules (for example BR-14 and BR-15) or state clearly which meaning each section uses. The rental rules use the separate prefix `BR-R`. The test titles for TC87 to TC103 use the lowest price meaning.
 
-# 7. Documents to update to match this page
-
-- **SRS:** FR-NEG, FR-LOC, FR-AD-8, FR-RENT, FR-BOOK, FR-CHAT, FR-PRIV, FR-WISH, FR-REC-7 and FR-REC-8, BR-2, BR-9, BR-10 and BR-11, BR-R1 to BR-R4, and the out-of-scope list.
-- **SDS:** ER diagram with 14 tables; class diagram with `PlaceSearchClient`, `LocationService`, `BookingService`, `PhoneService`, `WishlistService`; sequence diagrams for a counter offer, the booking lifecycle, a phone number request and an AI rental suggestion.
 
