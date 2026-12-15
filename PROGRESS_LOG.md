@@ -87,13 +87,14 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 5 | 15 Dec 2026 | feat: add vehicle comparison feature and enhance user experience | Muhammad Armaghan Khan | Front end only: compare page and Compare buttons on the cards and the ad page | [6f61dc4](https://github.com/armaghanworks/AutoTrade-SC/commit/6f61dc4) |
 | 5 | 15 Dec 2026 | chore: remove unused .gitkeep file from backend directory | Muhammad Armaghan Khan |  | [ce40ae3](https://github.com/armaghanworks/AutoTrade-SC/commit/ce40ae3) |
 | 5 | 15 Dec 2026 | feat: enhance vehicle search with brand and year filters; update user agent strings | Muhammad Armaghan Khan | Adds brand, minYear and maxYear filters and `filters.test.js` (TC186) | [58b0f82](https://github.com/armaghanworks/AutoTrade-SC/commit/58b0f82) |
+| 5 | 15 Dec 2026 | feat: update documentation and test cases for new features; refine project descriptions | Muhammad Roman | | [01f078c](https://github.com/armaghanworks/AutoTrade-SC/commit/01f078c) |
 
 ## Commit count (from `git log` up to commit `58b0f82`, all author names of one person added together)
  
 | Member | All commits | Meaningful commits* | Different days |
 |---|---|---|---|
-| Muhammad Armaghan Khan | 52 | 44 | 8 (29 Nov, 30 Nov, 7 Dec, 8 Dec, 9 Dec, 13 Dec, 14 Dec, 15 Dec) |
-| Muhammad Roman | 32 | 31 | 6 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec, 15 Dec) |
+| Muhammad Armaghan Khan | 53 | 44 | 8 (29 Nov, 30 Nov, 7 Dec, 8 Dec, 9 Dec, 13 Dec, 14 Dec, 15 Dec) |
+| Muhammad Roman | 33 | 32 | 6 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec, 15 Dec) |
  
 *Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful. A commit that only changes this log or one line of the README is counted.
  
