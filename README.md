@@ -1,14 +1,16 @@
 # AutoTrade
 
-A verified vehicle marketplace with offers and AI-assisted recommendations.
+A verified vehicle marketplace for buying, selling and renting vehicles, with structured offers and AI-assisted recommendations.
 Software Construction (SEL-311) Lab Group Project, Bahria University Islamabad, Fall 2026.
 
 Repository: https://github.com/armaghanworks/AutoTrade-SC
 
 | Name | Enrollment | GitHub |
 |---|---|---|
-| Muhammad Roman | 09-131242-046 | [romio7619](https://github.com/romio7619) |
+| Mohammad Roman | 09-131242-046 | [romio7619](https://github.com/romio7619) |
 | Muhammad Armaghan Khan | 09-131242-052 | [armaghanworks](https://github.com/armaghanworks) |
+
+Class and section: BSE-5B (Morning)
 
 Instructor: Engr. Saad Mazhar Khan
 
@@ -20,7 +22,7 @@ Online vehicle classifieds are open notice boards: ads are often fake, duplicate
 - **Moderated ads with a fixed lifecycle.** New ads are Pending until an admin approves them (Pending, Active, Inactive, Sold or Rejected). Sold and rejected ads cannot be edited or bought.
 - **Offers.** A buyer sends an offer, the seller accepts or rejects it (or counters). A user can have at most 10 pending or active ads. Accepting sells the ad and closes the other open offers in one transaction.
 - **AI recommendations.** The buyer sets budget, vehicle type, fuel average and city. The server builds a shortlist of live ads, asks Google Gemini to pick the best five, checks every returned id against the shortlist, and falls back to rule-based scoring if the AI fails.
-- **Negotiation.** Sellers set a hidden lowest price on every ad. A buyer offering less sees "Price is too low, not acceptable.". Sellers can answer an offer with a counter offer, the two can counter back and forth and chat, and either can accept (the seller accepts the buyer's price, the buyer accepts the seller's counter). See `docs/CHANGES_FROM_PROPOSAL.md`.
+- **Negotiation.** Sellers set a hidden lowest price on sale ads. A buyer offering less sees "Price is too low, not acceptable.". Sellers can answer an offer with a counter offer, the two can counter back and forth and chat, and either can accept (the seller accepts the buyer's price, the buyer accepts the seller's counter). See `docs/CHANGES_FROM_PROPOSAL.md`.
 - **Deactivate and activate.** A seller can hide a live ad (it leaves the listings and gets no new offers) and show it again later without a new approval; see the Inactive tab on My ads and `docs/CHANGES_FROM_PROPOSAL.md`.
 - **Place search and distance.** Sellers type an area, city or landmark and pick it from suggestions (OpenStreetMap, through the server); buyers can search near a typed place or their own location, filter by 5 to 100 km, and see "X km away" on every ad. See `docs/CHANGES_FROM_PROPOSAL.md`.
 - **Brand and year filters.** Browse can be narrowed by brand and by a from-year and to-year range, together with the existing price, keyword, city and distance filters (FR-SRCH-6).
@@ -70,7 +72,7 @@ backend/src/
 backend/tests/   automated tests
 frontend/        index.html, css/styles.css, js/ (api, store, router, ui, pages/)
 database/        database script
-docs/            SRS, SDS, low-fidelity prototype, test cases
+docs/            Specifications, prototypes, report, presentation and testing documentation
 ```
 
 Where each construction concept is used:
@@ -154,4 +156,11 @@ The planned workflow used feature branches and reviewed pull requests. In practi
 - [Change rationale](docs/CHANGES_FROM_PROPOSAL.md)
 - [Tests](docs/TEST_CASES.md) and [bug log](docs/BUG_LOG.md)
 
-The original low-fidelity prototype remains the baseline. Add the actual high-fidelity design link and final report when ready. Do not include `.env` in the submission archive.
+- [Original project proposal](docs/proposal/AutoTrade_SC_Project_Proposal.pdf)
+- [Low-fidelity prototype](docs/AutoTrade_LowFi_Prototype.pdf)
+- [High-fidelity prototype and conformance comparison](docs/AutoTrade_High_Fidelity_Prototype.pdf)
+- [Figma design](https://www.figma.com/design/RRcHCoIQ2bxZxtGhWBmIvO/AutoTrade?node-id=0-1)
+- [Final project report](docs/AutoTrade_Final_Report.pdf)
+- [Final presentation](docs/AutoTrade_Final_Presentation.pptx)
+
+The original low-fidelity prototype remains the design baseline. Do not include `.env` in the submission archive.
