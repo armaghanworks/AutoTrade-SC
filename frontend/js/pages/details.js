@@ -1,11 +1,20 @@
 import { api } from '../api.js';
-import { esc, icon, money, moneyFull, km, ago, vehicleArt, verifiedBadge, statusBadge, bookingBadge, confirmDialog, toast, $, $$, showFieldErrors, isRent, priceHtml, fmtDay, fmtRange, fmtWeekday, addDaysTo, daysBetween } from '../ui.js';
+import { esc, icon, money, moneyFull, km, ago, vehicleArt, verifiedBadge, statusBadge, bookingBadge, confirmDialog, toast, $, $$, showFieldErrors, isRent, priceHtml, fmtDay, fmtRange, fmtWeekday, addDaysTo, daysBetween, lightbox } from '../ui.js';
+import { markCards } from '../cardActions.js';
 import { mountCalendar } from '../calendar.js';
 import { mountThread } from '../negotiation.js';
 import { mountBookingChat } from '../bookingchat.js';
 import { state } from '../store.js';
 
 const round = (n) => Math.round(n / 5000) * 5000;
+
+// Recently viewed: the last 4 ad ids, newest first, kept in this browser.
+function remember(vehicleId) {
+  try {
+    const old = JSON.parse(localStorage.getItem('at_recent')) || [];
+    localStorage.setItem('at_recent', JSON.stringify([vehicleId, ...old.filter((x) => x !== vehicleId)].slice(0, 4)));
+  } catch (e) { /* storage blocked: skip */ }
+}
 
 export default async function details({ root, params, query, go, isCurrent }) {
   const id = params[0];
@@ -23,6 +32,7 @@ export default async function details({ root, params, query, go, isCurrent }) {
   ]);
   if (!isCurrent()) return;
   document.title = `${v.title} | AutoTrade`;
+  if (v.status === 'ACTIVE' && !isOwner && !(u && u.role === 'admin')) remember(v.id);
   const myLive = myBookings.filter((b) => b.vehicleId === v.id && ['REQUESTED', 'CONFIRMED', 'ACTIVE'].includes(b.status));
   const mine = myOffers.find((o) => o.vehicleId === v.id && o.status === 'OPEN');
   const specRows = [
@@ -120,12 +130,19 @@ export default async function details({ root, params, query, go, isCurrent }) {
     return `<div class="panel" style="margin-top:26px"><h2>Availability</h2>${banner}${av ? '<div id="cal-host"></div>' : ''}${chips}</div>`;
   }
 
+  // Numbers are saved as 03XXXXXXXXX; WhatsApp needs the country code (92) instead of the leading 0.
+  function whatsApp(phone) {
+    const number = String(phone).replace(/\D/g, '').replace(/^0/, '92');
+    const text = encodeURIComponent(`Hello, I am interested in your ${v.title} on AutoTrade.`);
+    return `<a class="btn btn-ok btn-sm" style="margin:6px 0" href="https://wa.me/${number}?text=${text}" target="_blank" rel="noopener">${icon('chat', 14)} WhatsApp</a>`;
+  }
+
   // The owner's phone number is private: shown only if the owner allowed it to this person.
   function contactLine() {
     const c = v.contact;
     if (!c) return u && !isOwner ? '' : '<div class="muted" style="font-size:13px">Log in to chat with the seller.</div>';
     const first = esc(v.seller.name.split(' ')[0]);
-    if (c.status === 'ALLOWED' && c.phone) return `<div style="font-weight:700;margin-top:2px">${icon('phone', 14)} <a class="tel" href="tel:${esc(c.phone)}">${esc(c.phone)}</a> <span class="muted" style="font-weight:600;font-size:12.5px">shared by ${first}</span></div>`;
+    if (c.status === 'ALLOWED' && c.phone) return `${whatsApp(c.phone)}<div style="font-weight:700;margin-top:2px">${icon('phone', 14)} <a class="tel" href="tel:${esc(c.phone)}">${esc(c.phone)}</a> <span class="muted" style="font-weight:600;font-size:12.5px">shared by ${first}</span></div>`;
     const note = c.status === 'PENDING' ? `You asked ${first} for the number. Waiting for the answer.`
       : c.status === 'DECLINED' ? `${first} prefers to chat here instead of sharing a number.`
         : c.canRequest ? `Ask ${first} for the number in the chat ${rent ? 'under your booking' : 'below'}.`
@@ -139,17 +156,50 @@ export default async function details({ root, params, query, go, isCurrent }) {
     return '<div class="wish-box" id="wish-box"></div>';
   }
 
+  // ---------- EMI calculator (vehicles for sale only) ----------
+  function emiPanel() {
+    if (rent || v.status === 'SOLD') return '';
+    const slider = (key, label, min, max, step, value) => `<div class="field"><div class="range-line"><label for="emi-${key}">${label}</label><output id="emi-${key}-out"></output></div>
+      <input type="range" id="emi-${key}" min="${min}" max="${max}" step="${step}" value="${value}"></div>`;
+    return `<div class="panel" style="margin-top:26px" id="emi"><h2>Instalment calculator</h2>
+      ${slider('down', 'Down payment', 10, 80, 5, 30)}${slider('months', 'Duration', 6, 60, 6, 36)}${slider('rate', 'Yearly interest rate', 0, 35, 0.5, 20)}
+      <div class="emi-result" aria-live="polite"><span>Monthly instalment</span><strong id="emi-monthly"></strong></div>
+      <p class="muted" id="emi-summary" style="font-size:14px"></p>
+      <p class="muted" style="font-size:13px;margin-top:6px">An estimate only. Banks set their own rates and charges.</p></div>`;
+  }
+
+  function bindEmi() {
+    const box = $('#emi', root);
+    if (!box) return;
+    const update = () => {
+      const [downPct, months, rate] = ['down', 'months', 'rate'].map((k) => Number($(`#emi-${k}`, box).value));
+      const down = Math.round((v.price * downPct) / 100);
+      const loan = v.price - down;
+      const r = rate / 1200; // monthly rate
+      const monthly = r ? (loan * r) / (1 - (1 + r) ** -months) : loan / months;
+      $('#emi-down-out', box).textContent = `${downPct}% (${moneyFull(down)})`;
+      $('#emi-months-out', box).textContent = `${months} months`;
+      $('#emi-rate-out', box).textContent = `${rate}%`;
+      $('#emi-monthly', box).textContent = moneyFull(Math.round(monthly));
+      $('#emi-summary', box).textContent = `Loan ${moneyFull(loan)}, total you pay ${moneyFull(Math.round(down + monthly * months))}.`;
+      $$('input[type="range"]', box).forEach((i) => i.style.setProperty('--pct', `${((i.value - i.min) / (i.max - i.min)) * 100}%`));
+    };
+    box.addEventListener('input', update);
+    update();
+  }
+
   root.innerHTML = `<div class="wrap page">
     <a class="back" href="#/browse">${icon('back', 18)} Back to browse</a>
     <div class="detail">
       <div>
-        <div class="gallery">${vehicleArt(v)}</div>
+        <div class="gallery">${vehicleArt(v)}<button type="button" class="zoom" id="zoom" aria-label="View full screen">View full screen</button></div>
         ${availabilityPanel()}
         <div class="panel" style="margin-top:26px">
           <h2>Details</h2>
           <table class="specs"><tbody>${specRows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
           ${v.description ? `<h3 style="margin-top:26px">About this vehicle</h3><p style="margin-top:8px;line-height:1.7">${esc(v.description)}</p>` : ''}
         </div>
+        ${emiPanel()}
       </div>
       <aside class="panel sticky">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${statusBadge(v.status)}${v.seller.verified ? verifiedBadge() : ''}</div>
@@ -163,8 +213,25 @@ export default async function details({ root, params, query, go, isCurrent }) {
           ${contactLine()}</div></div>
         <div class="offer-box" style="margin-top:22px"><h3>${u && u.role === 'admin' ? 'Admin actions' : isOwner ? 'Manage your ad' : rent ? 'Book this vehicle' : 'Make an offer'}</h3>${rent ? `<div class="asking">${moneyFull(v.rentPricePerDay)} per day</div>` : `<div class="asking">Asking ${moneyFull(v.price)}</div>`}${offerPanel()}</div>
         ${wishPanel()}
+        ${v.status === 'ACTIVE' ? `<button class="btn btn-ghost btn-block" type="button" data-compare="${v.id}" aria-pressed="false" style="margin-top:12px">Compare</button>` : ''}
+        ${v.status === 'ACTIVE' ? '<button class="btn btn-ghost btn-block" type="button" id="share" style="margin-top:12px">Copy share link</button>' : ''}
       </aside>
     </div></div>`;
+
+  bindEmi();
+  $('.gallery', root).addEventListener('click', () => lightbox(v));
+  markCards();
+
+  const shareBtn = $('#share', root);
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const link = `${window.location.origin}/#/vehicle/${v.id}`;
+      try {
+        await navigator.clipboard.writeText(link);
+        toast('Link copied.', 'ok');
+      } catch (e) { toast(`Copy this link: ${link}`, 'info'); }
+    });
+  }
 
   const deactBtn = $('[data-admin-deactivate]', root);
   if (deactBtn) {

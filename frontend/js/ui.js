@@ -231,7 +231,9 @@ export function vehicleCard(v, { href } = {}) {
   const spec = v.category === 'Bike' ? `${v.engineCC} cc` : v.bodyType;
   const rent = isRent(v);
   const next = rent ? nextBookedLine(v.availability) : '';
-  return `<a class="vcard${rent ? ' is-rent' : ''}" href="${href || `#/vehicle/${v.id}`}" aria-label="${esc(v.title)}, ${esc(priceText(v))}, ${esc(v.city)}">
+  // The heart and compare buttons sit beside the link (a button cannot live inside a link). Clicks are handled in cardActions.js.
+  const actions = v.id ? `<div class="card-actions"><button type="button" class="card-btn" data-heart="${v.id}" aria-label="Save ${esc(v.title)}" aria-pressed="false">${icon('heart', 18)}</button><button type="button" class="card-btn text" data-compare="${v.id}" aria-pressed="false">Compare</button></div>` : '';
+  return `<div class="vwrap"><a class="vcard${rent ? ' is-rent' : ''}" href="${href || `#/vehicle/${v.id}`}" aria-label="${esc(v.title)}, ${esc(priceText(v))}, ${esc(v.city)}">
     <div class="art">${vehicleArt(v)}</div>
     <div class="tag">${rent ? `<span class="badge badge-rent">${icon('key', 13)} For rent</span>` : ''}${rent ? availabilityBadge(v.availability) : ''}${v.distanceKm != null ? `<span class="badge badge-slate">${v.distanceKm} km away</span>` : ''}</div>
     <div class="body">
@@ -240,7 +242,7 @@ export function vehicleCard(v, { href } = {}) {
       <div class="meta"><span>${icon('gauge', 15)}${km(v.kilometers)}</span><span>${icon('fuel', 15)}${v.fuelAverage} km/l</span><span>${esc(spec || '')}</span></div>
       ${next ? `<div class="avail-line">${icon('cal', 14)} ${esc(next)}</div>` : ''}
       <div class="where"><span>${icon('pin', 14)} ${esc(v.city)}</span><span>${ago(v.postedAt)}</span></div>
-    </div></a>`;
+    </div></a>${actions}</div>`;
 }
 
 // Keeps the filled part of a range input in sync (used by the CSS gradient).
@@ -262,4 +264,46 @@ export function showFieldErrors(form, err) {
   if (field) { field.classList.add('invalid'); let e = $('.error-text', field); if (!e) { e = document.createElement('div'); e.className = 'error-text'; field.appendChild(e); } e.textContent = err.message; }
   input.focus();
   return true;
+}
+
+// Keyword suggestions for a <datalist>: brands, "brand model" pairs and ad titles.
+export const suggestions = (ads) => [...new Set(ads.flatMap((v) => [v.brand, `${v.brand} ${v.model}`, v.title]))].sort().map((t) => `<option value="${esc(t)}"></option>`).join('');
+
+export function lightbox(v) {
+  const { back, close } = openModal(`<div class="modal wide lightbox" role="dialog" aria-modal="true" aria-label="${esc(v.title)}"><button type="button" class="btn btn-ghost btn-sm" data-close>Close</button>${vehicleArt(v)}</div>`);
+  const x = $('[data-close]', back); x.addEventListener('click', close); x.focus();
+}
+
+// White suggestion dropdown that replaces the browser's dark datalist popup.
+export function suggestBox(input) {
+  const data = input.list;
+  input.removeAttribute('list');
+  const box = document.createElement('div');
+  box.className = 'pp sg';
+  input.before(box);
+  const list = document.createElement('ul');
+  list.className = 'pp-list';
+  list.hidden = true;
+  box.append(input, list);
+  const show = () => {
+    const q = input.value.trim().toLowerCase();
+    const items = [...data.options].map((o) => o.value).filter((t) => t.toLowerCase().includes(q)).slice(0, 8);
+    list.replaceChildren(...items.map((t) => {
+      const li = document.createElement('li');
+      li.className = 'pp-opt';
+      li.textContent = t;
+      li.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        input.value = t;
+        input.dispatchEvent(new Event('input'));
+        list.hidden = true;
+      });
+      return li;
+    }));
+    list.hidden = !items.length;
+  };
+  input.addEventListener('focus', show);
+  input.addEventListener('input', show);
+  input.addEventListener('blur', () => { list.hidden = true; });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') list.hidden = true; });
 }

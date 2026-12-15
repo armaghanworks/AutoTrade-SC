@@ -4,6 +4,11 @@ import { state, onChange, logout } from './store.js';
 import { esc, icon, ago, toast } from './ui.js';
 import { go, parse } from './router.js';
 
+const SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500 19 19M5 19l1.500-1.500M17.500 6.500 19 5"/></svg>';
+const MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+const themeLabel = () => (isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+
 const NAV = [['#/browse', 'Browse', '/browse'], ['#/for-you', 'For you', '/for-you'], ['#/sell', 'Sell', '/sell']];
 
 export function renderHeader() {
@@ -35,7 +40,7 @@ export function renderHeader() {
     <div class="wrap bar">
       <a class="brand" href="#/" aria-label="AutoTrade home"><span class="brand-mark">${icon('car', 20).replace('currentColor', '#C9A66B')}</span><span>Auto<b>Trade</b></span></a>
       <nav class="nav" id="nav" aria-label="Main">${links}</nav>
-      <div class="header-actions">${right}<button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">${icon('menu', 20)}</button></div>
+      <div class="header-actions"><button class="icon-btn" id="theme-btn" type="button" aria-label="${themeLabel()}" title="${themeLabel()}">${isDark() ? SUN : MOON}</button>${right}<button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">${icon('menu', 20)}</button></div>
     </div>`;
   bindHeader();
 }
@@ -56,6 +61,14 @@ function toggle(btnId, panelId, onOpen) {
 
 function bindHeader() {
   const nav = document.getElementById('nav'); const mb = document.getElementById('menu-btn');
+  const tb = document.getElementById('theme-btn');
+  tb.addEventListener('click', () => {
+    const dark = !isDark();
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('at_theme', dark ? 'dark' : 'light'); } catch (e) { /* storage blocked: theme lasts until reload */ }
+    tb.innerHTML = dark ? SUN : MOON;
+    tb.setAttribute('aria-label', themeLabel()); tb.title = themeLabel();
+  });
   mb.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)); });
   nav.addEventListener('click', () => nav.classList.remove('open'));
   toggle('user-btn', 'user-panel');
@@ -110,8 +123,19 @@ export function renderFooter() {
       <div><h4>Buy</h4><a href="#/browse">Browse vehicles</a><a href="#/for-you">Get recommendations</a><a href="#/my-offers">My offers</a><a href="#/wishlist">Saved vehicles</a></div>
       <div><h4>Rent</h4><a href="#/browse?type=RENT">Rent a vehicle</a><a href="#/sell?type=rent">Rent out yours</a><a href="#/my-bookings">My bookings</a></div>
       <div><h4>Sell</h4><a href="#/verify">Get verified</a><a href="#/sell">Post an ad</a><a href="#/my-ads">My ads</a></div>
-      <p class="legal">AutoTrade is a university project (SEL-311 Software Construction, Bahria University Islamabad). Identity checks make fraud harder to commit and easier to trace; they do not replace meeting in person and inspecting a vehicle.</p>
+      <p class="legal">AutoTrade is a university project (Visual Programming Lab, Bahria University Islamabad). Identity checks make fraud harder to commit and easier to trace; they do not replace meeting in person and inspecting a vehicle.</p>
     </div></div>`;
 }
 
 onChange(() => { renderHeader(); startPolling(); });
+
+// Back-to-top button: appears after scrolling down.
+const topBtn = document.createElement('button');
+topBtn.type = 'button';
+topBtn.className = 'to-top';
+topBtn.hidden = true;
+topBtn.setAttribute('aria-label', 'Back to top');
+topBtn.textContent = '\u2191';
+topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+window.addEventListener('scroll', () => { topBtn.hidden = window.scrollY < 400; }, { passive: true });
+document.body.appendChild(topBtn);

@@ -13,6 +13,8 @@ import { myBookings } from './pages/bookings.js';
 import wishlist from './pages/wishlist.js';
 import forYou from './pages/foryou.js';
 import admin from './pages/admin.js';
+import compare from './pages/compare.js';
+import { loadSaved } from './cardActions.js';
 
 route(/^\/$/, home, 'Verified cars and bikes');
 route(/^\/browse$/, browse, 'Browse vehicles');
@@ -27,6 +29,7 @@ route(/^\/my-offers$/, myOffers, 'My offers');
 route(/^\/my-bookings$/, myBookings, 'My bookings');
 route(/^\/wishlist$/, wishlist, 'Saved vehicles');
 route(/^\/for-you$/, forYou, 'Recommended for you');
+route(/^\/compare$/, compare, 'Compare vehicles');
 route(/^\/admin$/, admin, 'Admin dashboard');
 
 async function start() {
@@ -35,6 +38,7 @@ async function start() {
   catch { toast('The server is not reachable. Start the backend and refresh.', 'bad'); }
   renderHeader();
   startPolling();
+  loadSaved();
   window.addEventListener('hashchange', () => { renderHeader(); render(); const v = document.getElementById('view'); v.focus({ preventScroll: true }); });
   window.addEventListener('auth:expired', () => { toast('Your session expired. Please log in again.', 'info'); emit(); location.hash = '#/login'; });
   await render();

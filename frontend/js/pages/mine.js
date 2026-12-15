@@ -30,6 +30,7 @@ export async function myAds({ root, go, state, isCurrent }) {
     const list = ads.filter((a) => a.status === tab);
     root.innerHTML = `<div class="wrap page">
       <div class="page-head" style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap"><div><h1>My ads</h1><p>${waiting ? `${waiting} waiting for your answer.` : 'Manage your listings, offers and rental bookings.'}</p></div><a class="btn btn-primary" href="#/sell">${icon('plus', 18)} Post a vehicle</a></div>
+      <div class="stat-row">${[['Total ads', ads.length], ['Live', ads.filter((a) => a.status === 'ACTIVE').length], ['Sold', ads.filter((a) => a.status === 'SOLD').length]].map(([l, n]) => `<div class="panel"><strong class="num">${n}</strong><span>${l}</span></div>`).join('')}</div>
       <div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}<span class="n">${ads.filter((a) => a.status === k).length}</span></button>`).join('')}</div>
       <div class="stack">${list.length ? list.map(adRow).join('') : `<div class="empty"><h3>Nothing here yet</h3><p>${tab === 'ACTIVE' ? 'Approved ads appear here.' : 'Ads with this status appear here.'}</p>${tab === 'ACTIVE' ? '<a class="btn btn-primary" href="#/sell">Post a vehicle</a>' : ''}</div>`}</div></div>`;
     bind();

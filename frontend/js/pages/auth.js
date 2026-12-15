@@ -54,6 +54,14 @@ export async function login({ root, query, go, state }) {
   });
 }
 
+// Score from 0 to 4. The first rule matches what the server requires.
+function strength(p) {
+  if (!p) return [0, ''];
+  if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) return [1, 'Too weak'];
+  const score = 2 + (p.length >= 12 ? 1 : 0) + ((/[a-z]/.test(p) && /[A-Z]/.test(p)) || /[^a-z0-9]/i.test(p) ? 1 : 0);
+  return [score, ['Fair', 'Good', 'Strong'][score - 2]];
+}
+
 export async function register({ root, query, go, state }) {
   if (state.user) return go('/', { replace: true });
   root.innerHTML = `<div class="auth">${side('Join AutoTrade and trade with people who are checked.')}
@@ -63,11 +71,16 @@ export async function register({ root, query, go, state }) {
         <div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="phone">Mobile number</label><input class="input" id="phone" name="phone" inputmode="tel" placeholder="03XXXXXXXXX" autocomplete="tel" required></div>
-        <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" required><span class="hint">At least 8 characters, with a letter and a digit.</span></div>
+        <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" required><div class="meter" id="meter" data-score="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="meter-text" id="meter-text" aria-live="polite"></span><span class="hint">At least 8 characters, with a letter and a digit.</span></div>
         <div class="error-text" id="form-error" role="alert" style="margin-bottom:12px"></div>
         <button class="btn btn-primary btn-block" type="submit">Create account</button>
       </form></div></div></div>`;
   const form = $('#f', root);
+  form.password.addEventListener('input', () => {
+    const [score, label] = strength(form.password.value);
+    $('#meter', root).dataset.score = score;
+    $('#meter-text', root).textContent = label;
+  });
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); $('#form-error', root).textContent = ''; showFieldErrors(form, null);
     const btn = $('button', form); btn.disabled = true;

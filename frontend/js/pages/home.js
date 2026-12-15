@@ -1,11 +1,23 @@
 import { api } from '../api.js';
-import { esc, icon, money, vehicleCard, artSvg, heroArt, bindRange, toast, $ } from '../ui.js';
+import { esc, icon, money, vehicleCard, artSvg, heroArt, bindRange, toast, suggestions, suggestBox, $ } from '../ui.js';
 import { state, catId } from '../store.js';
 
 const CFG = {
   Car: { min: 0, max: 100000000, step: 250000, budget: 5000000, fmin: 0, fmax: 50, fuel: 14 },
   Bike: { min: 0, max: 50000000, step: 50000, budget: 300000, fmin: 0, fmax: 80, fuel: 45 },
 };
+
+// Loads the ads remembered by the details page; ads that are gone or no longer live are skipped.
+async function showRecent(root, isCurrent) {
+  let ids = [];
+  try { ids = JSON.parse(localStorage.getItem('at_recent')) || []; } catch (e) { return; }
+  const ads = (await Promise.all(ids.map((id) => api.get(`/vehicles/${id}`).catch(() => null)))).filter((v) => v && v.status === 'ACTIVE');
+  const box = $('#recent', root);
+  if (!ads.length || !box || !isCurrent()) return;
+  box.innerHTML = `<div class="wrap"><div class="section-head"><div><h2>Recently viewed</h2></div></div>
+    <div class="grid-cards">${ads.map((v) => vehicleCard(v)).join('')}</div></div>`;
+  box.hidden = false;
+}
 
 export default async function home({ root, go, isCurrent }) {
   const [vehicles, rentals, stats] = await Promise.all([api.get('/vehicles?sort=newest&listingType=SALE'), api.get('/vehicles?sort=newest&listingType=RENT'), api.get('/stats')]);
@@ -26,6 +38,7 @@ export default async function home({ root, go, isCurrent }) {
           <a class="btn btn-ghost-light" href="#/browse?type=RENT">${icon('key', 17)} Rent a vehicle</a>
           <a class="btn btn-ghost-light" href="#/sell">Sell or rent out yours</a>
         </div>
+        <form class="hero-search hero-in d2" id="hero-find" role="search"><input class="input" type="search" name="q" list="kw-home" placeholder="Search Corolla, Honda, 125" aria-label="Search vehicles" autocomplete="off"><datalist id="kw-home">${suggestions(vehicles)}</datalist><button class="btn btn-gold" type="submit">Search</button></form>
         <div class="hero-ledger hero-in d2">
           <div><strong class="num">${stats.activeAds}</strong><span>vehicles live</span></div>
           <div><strong class="num">${stats.verifiedUsers}</strong><span>verified sellers</span></div>
@@ -53,6 +66,8 @@ export default async function home({ root, go, isCurrent }) {
       </form>
     </div>
   </section>
+
+  <section class="section" id="recent" style="padding-bottom:0" hidden></section>
 
   <section class="section">
     <div class="wrap">
@@ -98,6 +113,9 @@ export default async function home({ root, go, isCurrent }) {
     </div></div>
   </section>`;
 
+  showRecent(root, isCurrent);
+  $('#hero-find', root).addEventListener('submit', (e) => { e.preventDefault(); go(`/browse?q=${encodeURIComponent(e.target.q.value.trim())}`); });
+  suggestBox($('#hero-find input', root));
   // ---- match console (works on the ads already loaded in the page) ----
   let type = 'Car';
   const budget = $('#c-budget', root);
