@@ -89,13 +89,14 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 5 | 15 Dec 2026 | feat: enhance vehicle search with brand and year filters; update user agent strings | Muhammad Armaghan Khan | Adds brand, minYear and maxYear filters and `filters.test.js` (TC186) | [58b0f82](https://github.com/armaghanworks/AutoTrade-SC/commit/58b0f82) |
 | 5 | 15 Dec 2026 | feat: update documentation and test cases for new features; refine project descriptions | Muhammad Roman | | [01f078c](https://github.com/armaghanworks/AutoTrade-SC/commit/01f078c) |
 | 5 | 15 Dec 2026 | docs: update comment in .env.example for clarity on Oracle database setup | Muhammad Roman | | [31a6b88](https://github.com/armaghanworks/AutoTrade-SC/commit/31a6b88) |
+| 5 | 15 Dec 2026 | docs: remove redundant references to replaced documents in changes summary | Muhammad Roman | | [e1f95cc](https://github.com/armaghanworks/AutoTrade-SC/commit/e1f95cc) |
 
 ## Commit count (from `git log` up to commit `58b0f82`, all author names of one person added together)
  
 | Member | All commits | Meaningful commits* | Different days |
 |---|---|---|---|
 | Muhammad Armaghan Khan | 53 | 44 | 8 (29 Nov, 30 Nov, 7 Dec, 8 Dec, 9 Dec, 13 Dec, 14 Dec, 15 Dec) |
-| Muhammad Roman | 35 | 32 | 6 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec, 15 Dec) |
+| Muhammad Roman | 37 | 33 | 6 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec, 15 Dec) |
  
 *Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful. A commit that only changes this log or one line of the README is counted.
  
