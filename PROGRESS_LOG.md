@@ -91,17 +91,25 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 5 | 15 Dec 2026 | docs: update comment in .env.example for clarity on Oracle database setup | Muhammad Roman | | [31a6b88](https://github.com/armaghanworks/AutoTrade-SC/commit/31a6b88) |
 | 5 | 15 Dec 2026 | docs: remove redundant references to replaced documents in changes summary | Muhammad Roman | | [e1f95cc](https://github.com/armaghanworks/AutoTrade-SC/commit/e1f95cc) |
 
-## Commit count (from `git log` up to commit `9f1c2ef` (supplied snapshot), all author names of one person added together)
- 
-| Member | All commits | Meaningful commits* | Different days |
-|---|---|---|---|
-| Muhammad Armaghan Khan | 53 | 44 | 8 (29 Nov, 30 Nov, 7 Dec, 8 Dec, 9 Dec, 13 Dec, 14 Dec, 15 Dec) |
-| Muhammad Roman | 37 | 33 | 6 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec, 15 Dec) |
- 
-*Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful. A commit that only changes this log or one line of the README is counted.
- 
-The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members meet this: Armaghan has 44 meaningful commits on 8 different days and Roman has 33 on 6 different days (3, 7, 8, 9, 14 and 15 Dec).
- 
+| 5 | 14 Dec 2026 | docs: update README to reference changes from proposal instead of A3 | Muhammad Armaghan Khan | | [46db5a6](https://github.com/armaghanworks/AutoTrade-SC/commit/46db5a6) |
+| 5 | 15 Dec 2026 | docs: update PROGRESS_LOG to reflect recent documentation and commit count changes | Muhammad Armaghan Khan | | [b7bcc03](https://github.com/armaghanworks/AutoTrade-SC/commit/b7bcc03) |
+| 5 | 15 Dec 2026 | docs: update PROGRESS_LOG to reflect recent commits and author statistics | Mohammad Roman | | [26e18d1](https://github.com/armaghanworks/AutoTrade-SC/commit/26e18d1) |
+| 5 | 15 Dec 2026 | docs: update PROGRESS_LOG to reflect recent changes and commit counts | Mohammad Roman | | [9f1c2ef](https://github.com/armaghanworks/AutoTrade-SC/commit/9f1c2ef) |
+| 5 | 16 Dec 2026 | docs: finalize SRS, SDS, test cases, bug log and project documentation | Mohammad Roman | | [4800415](https://github.com/armaghanworks/AutoTrade-SC/commit/4800415) |
+| 5 | 16 Dec 2026 | docs: improve SRS formatting and layout | Muhammad Armaghan Khan | | [8f83a1b](https://github.com/armaghanworks/AutoTrade-SC/commit/8f83a1b) |
+| 5 | 16 Dec 2026 | docs: add documented high-fidelity prototype and conformance comparison | Muhammad Armaghan Khan | | [5cd0f3b](https://github.com/armaghanworks/AutoTrade-SC/commit/5cd0f3b) |
+| 5 | 16 Dec 2026 | docs: finalize project documentation and presentation | Mohammad Roman | | [65ffd47](https://github.com/armaghanworks/AutoTrade-SC/commit/65ffd47) |
+
+## Commit count (verified through `65ffd47`)
+
+| Member | All commits | Different days |
+|---|---:|---|
+| Muhammad Armaghan Khan | 55 | 9 |
+| Mohammad Roman | 39 | 7 |
+| Total | 94 | |
+
+Both members meet the proposal minimum of 15 meaningful commits across at least five days, as established in the earlier verified history (44 and 33 meaningful commits respectively). The final report and progress log are intended to be committed together. If Roman authors that commit, the expected final count is 95 (55 Armaghan, 40 Roman). The final commit ID and counts must be verified after committing.
+
 ## Notes about how the work was committed
  
 - **Straight to `main`.** Work was committed directly to `main` instead of feature branches with reviewed pull requests, as the proposal planned. No pull requests were opened.
@@ -111,9 +119,9 @@ The proposal asks for at least 15 meaningful commits per member on at least 5 di
 - **Mistakes that were fixed with new commits:** progress log and database folder deleted and restored, a nested repository removed, package files moved into `backend/`.
 - **Real bugs found and fixed** are listed with their commits in `docs/BUG_LOG.md`.
  
-## Still to do
- 
-- Add the high-fidelity prototype link and final report.
-- Commit updated SRS/SDS and documentation; append the real commit IDs and refresh counts afterward.
-- Verify and tag the final submission commit (the supplied v1.0 points to 0d6a6d6).
- 
+## Final submission status
+
+- SRS, SDS, both prototypes, README and presentation committed through `65ffd47`.
+- [High-fidelity Figma design](https://www.figma.com/design/RRcHCoIQ2bxZxtGhWBmIvO/AutoTrade?node-id=0-1).
+- Final report and this progress log prepared for a joint commit.
+- Verify the final commit and update the existing `v1.0` tag (previously at `0d6a6d6`).
