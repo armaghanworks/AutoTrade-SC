@@ -123,7 +123,7 @@ export function renderFooter() {
       <div><h4>Buy</h4><a href="#/browse">Browse vehicles</a><a href="#/for-you">Get recommendations</a><a href="#/my-offers">My offers</a><a href="#/wishlist">Saved vehicles</a></div>
       <div><h4>Rent</h4><a href="#/browse?type=RENT">Rent a vehicle</a><a href="#/sell?type=rent">Rent out yours</a><a href="#/my-bookings">My bookings</a></div>
       <div><h4>Sell</h4><a href="#/verify">Get verified</a><a href="#/sell">Post an ad</a><a href="#/my-ads">My ads</a></div>
-      <p class="legal">AutoTrade is a university project (Visual Programming Lab, Bahria University Islamabad). Identity checks make fraud harder to commit and easier to trace; they do not replace meeting in person and inspecting a vehicle.</p>
+      <p class="legal">AutoTrade is a university project (Software Construction Lab, Bahria University Islamabad). Identity checks make fraud harder to commit and easier to trace; they do not replace meeting in person and inspecting a vehicle.</p>
     </div></div>`;
 }
 

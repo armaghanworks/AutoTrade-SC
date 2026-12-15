@@ -23,10 +23,12 @@ Online vehicle classifieds are open notice boards: ads are often fake, duplicate
 - **Negotiation.** Sellers set a hidden lowest price on every ad. A buyer offering less sees "Price is too low, not acceptable.". Sellers can answer an offer with a counter offer, the two can counter back and forth and chat, and either can accept (the seller accepts the buyer's price, the buyer accepts the seller's counter). See `docs/CHANGES_FROM_PROPOSAL.md`.
 - **Deactivate and activate.** A seller can hide a live ad (it leaves the listings and gets no new offers) and show it again later without a new approval; see the Inactive tab on My ads and `docs/CHANGES_FROM_PROPOSAL.md`.
 - **Place search and distance.** Sellers type an area, city or landmark and pick it from suggestions (OpenStreetMap, through the server); buyers can search near a typed place or their own location, filter by 5 to 100 km, and see "X km away" on every ad. See `docs/CHANGES_FROM_PROPOSAL.md`.
+- **Brand and year filters.** Browse can be narrowed by brand and by a from-year and to-year range, together with the existing price, keyword, city and distance filters (FR-SRCH-6).
+- **Compare vehicles.** A buyer can pick two vehicles from the cards or the ad page and see them side by side; rows that differ are highlighted, and sold or removed ads are dropped from the comparison (FR-COMP-1).
 - **Extra protection.** Login and register are rate limited (10 per minute), uploaded photos are checked by their real file bytes (JPG, PNG or WebP), and cached recommendations are re-checked so a sold ad is never shown.
 - **Notifications.** The bell updates every 5 seconds (new offer, offer decision, ad approved or rejected, verification result).
 
-Out of scope: fingerprint or NADRA verification, payments, a mobile app and favourites. (Chat inside an offer, counter offers and OpenStreetMap place search were added after the proposal; see `docs/CHANGES_FROM_PROPOSAL.md`.)
+Out of scope: fingerprint or NADRA verification, an online payment gateway and a mobile app. (Chat inside an offer, counter offers, OpenStreetMap place search, rentals, the private wishlist, brand and year filters and vehicle comparison were added after the proposal; see `docs/CHANGES_FROM_PROPOSAL.md`.)
 
 ## Technology
 
@@ -37,7 +39,7 @@ Out of scope: fingerprint or NADRA verification, payments, a mobile app and favo
 | Database | **Oracle** (14 related tables, scripts for SQL Developer in `database/`), accessed with node-oracledb (Thin mode, no Oracle Client needed) |
 | Security | bcrypt, JSON Web Tokens, keyed hashing (HMAC) for CNIC numbers, bind variables for all SQL |
 | AI | Google Gemini API (free tier), called only from the server |
-| Tests | Jest and Supertest (186 cases) |
+| Tests | Jest and Supertest (187 cases) |
 
 ## Architecture
 

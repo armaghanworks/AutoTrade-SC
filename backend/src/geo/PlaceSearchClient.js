@@ -12,7 +12,7 @@ class PlaceSearchClient {
   #queue = Promise.resolve();
   #lastCall = 0;
 
-  constructor({ baseUrl = 'https://nominatim.openstreetmap.org', userAgent = 'AutoTrade-VP (university project)', timeoutMs = 5000,
+  constructor({ baseUrl = 'https://nominatim.openstreetmap.org', userAgent = 'AutoTrade-SC/1.0 (university project)', timeoutMs = 5000,
     minGapMs = 1100, cacheMs = 10 * 60 * 1000, cacheSize = 200, fetchImpl = globalThis.fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
     Object.assign(this, { baseUrl, userAgent, timeoutMs, minGapMs, cacheMs, cacheSize, fetch: fetchImpl, sleep });
   }

@@ -1,6 +1,6 @@
 # Automated test cases
 
-Run with `cd backend && npm test`. **All 186 cases passed on the last full run (15 suites, 186 of 186, 13 Dec 2026)**; re-run on your own machine before you submit and change a row if it fails. IDs match the requirement numbers in the SRS where one is named; the requirements added after the proposal (FR-RENT, FR-BOOK, FR-CHAT, FR-PRIV, FR-WISH, FR-REC-7 and FR-REC-8, BR-R1 to BR-R4) are listed in `CHANGES_FROM_PROPOSAL.md`. TC54 to TC62 check the Oracle driver with a fake `oracledb`; the rest use an in-memory test database and a fake AI client. The real Oracle database and the real Gemini service are tested by hand (see the README).
+Run with `cd backend && npm test`. **All 187 cases passed on the last full run (16 suites, 187 of 187, 15 Dec 2026)**; re-run on your own machine before you submit and change a row if it fails. IDs match the requirement numbers in the SRS where one is named; the requirements added after the proposal (FR-RENT, FR-BOOK, FR-CHAT, FR-PRIV, FR-WISH, FR-REC-7 and FR-REC-8, BR-R1 to BR-R4) are listed in `CHANGES_FROM_PROPOSAL.md`. TC54 to TC62 check the Oracle driver with a fake `oracledb`; the rest use an in-memory test database and a fake AI client. The real Oracle database and the real Gemini service are tested by hand (see the README).
 
 | Group | Test file | Cases |
 |---|---|---|
@@ -19,6 +19,7 @@ Run with `cd backend && npm test`. **All 186 cases passed on the last full run (
 | Private phone numbers | `contact.test.js` | TC162 to TC172 |
 | Rental chat | `booking-chat.test.js` | TC173 to TC179 |
 | Rental helpers (dates, availability, phone rule) | `units-rental.test.js` | TC180 to TC185 |
+| Brand and year filters | `filters.test.js` | TC186 |
 
 | ID | Case and expected result | Result |
 |---|---|---|
@@ -208,3 +209,4 @@ Run with `cd backend && npm test`. **All 186 cases passed on the last full run (
 | TC183 | phone visibility rule: the buyer sees the owner number only when allowed; the owner sees the buyer number only if it was offered (FR-PRIV-3, FR-PRIV-4) | Pass |
 | TC184 | only fixed columns can be changed by a booking transition, so a request can never choose a column (BR-R2) | Pass |
 | TC185 | a date search when no rental exists at all returns an empty list, not an error (FR-RENT-3) | Pass |
+| TC186 | brand (any letter case), from-year and to-year filters narrow the public list and combine with AND; a non-numeric year is refused with 400 (FR-SRCH-6) | Pass |

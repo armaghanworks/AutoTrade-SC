@@ -1,3 +1,5 @@
+SELECT * FROM Users;
+
 SELECT v.vehicle_id,
        v.title,
        v.brand,

@@ -82,17 +82,22 @@ Every row comes from `git log` of the real repository: real date, real author, r
 | 5 | 14 Dec 2026 | Refactor: remove obsolete user creation and migration scripts; update table creation comments for clarity | Muhammad Armaghan Khan | Removes database/00_create_user.sql and database/04_rentals_wishlist_migration.sql; edits 01_create_tables.sql and 03_queries.sql | [3afe206](https://github.com/armaghanworks/AutoTrade-SC/commit/3afe206) |
 | 5 | 14 Dec 2026 | Docs: update README to reflect the addition of 4 new tables in the database setup instructions | Muhammad Armaghan Khan | README only (1 line): table count in the setup steps | [1219e9f](https://github.com/armaghanworks/AutoTrade-SC/commit/1219e9f) |
 | 5 | 14 Dec 2026 | docs: update README to streamline database setup instructions | Muhammad Roman | | [e4e16ba](https://github.com/armaghanworks/AutoTrade-SC/commit/e4e16ba) |
+| 5 | 14 Dec 2026 | docs: update PROGRESS_LOG to reflect recent README updates and commit counts | Muhammad Armaghan Khan | Updated progress log | [64a911b](https://github.com/armaghanworks/AutoTrade-SC/commit/64a911b) |
+| 5 | 15 Dec 2026 | feat: add rental vehicle images to demo data for enhanced listings | Muhammad Roman | Updates database/02_insert_data.sql (rental ads get pictures) | [7bdb6f9](https://github.com/armaghanworks/AutoTrade-SC/commit/7bdb6f9) |
+| 5 | 15 Dec 2026 | feat: add vehicle comparison feature and enhance user experience | Muhammad Armaghan Khan | Front end only: compare page and Compare buttons on the cards and the ad page | [6f61dc4](https://github.com/armaghanworks/AutoTrade-SC/commit/6f61dc4) |
+| 5 | 15 Dec 2026 | chore: remove unused .gitkeep file from backend directory | Muhammad Armaghan Khan |  | [ce40ae3](https://github.com/armaghanworks/AutoTrade-SC/commit/ce40ae3) |
+| 5 | 15 Dec 2026 | feat: enhance vehicle search with brand and year filters; update user agent strings | Muhammad Armaghan Khan | Adds brand, minYear and maxYear filters and `filters.test.js` (TC186) | [58b0f82](https://github.com/armaghanworks/AutoTrade-SC/commit/58b0f82) |
 
-## Commit count (from `git log`, all author names of one person added together)
+## Commit count (from `git log` up to commit `58b0f82`, all author names of one person added together)
  
 | Member | All commits | Meaningful commits* | Different days |
 |---|---|---|---|
-| Muhammad Armaghan Khan | 47 | 40 | 7 (29 Nov, 30 Nov, 7 Dec, 8 Dec, 9 Dec, 13 Dec, 14 Dec) |
-| Muhammad Roman | 31 | 30 | 5 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec) |
+| Muhammad Armaghan Khan | 52 | 44 | 8 (29 Nov, 30 Nov, 7 Dec, 8 Dec, 9 Dec, 13 Dec, 14 Dec, 15 Dec) |
+| Muhammad Roman | 32 | 31 | 6 (3 Dec, 7 Dec, 8 Dec, 9 Dec, 14 Dec, 15 Dec) |
  
 *Merges, "Delete ..." and "Restore ..." commits are not counted as meaningful. A commit that only changes this log or one line of the README is counted.
  
-The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members meet this: Armaghan has 40 meaningful commits on 7 different days and Roman has 29 on 5 different days (3, 7, 8, 9 and 14 Dec).
+The proposal asks for at least 15 meaningful commits per member on at least 5 different days. Both members meet this: Armaghan has 44 meaningful commits on 8 different days and Roman has 31 on 6 different days (3, 7, 8, 9, 14 and 15 Dec).
  
 ## Notes about how the work was committed
  
